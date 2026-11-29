@@ -32,6 +32,7 @@ export default class RoomScene extends Phaser.Scene {
         //estadisticas
         this.enemiesKilled = data.enemiesKilled || 0;
         this.candiesCollected = data.candiesCollected || 0;
+        this.levelTime = data.levelTime || 0;   // ms acumulados en el nivel
     }
 
 
@@ -83,7 +84,7 @@ export default class RoomScene extends Phaser.Scene {
         
         // Prueba, C sala completada,pantalla  victoria
         this.input.keyboard.on("keydown-C", () => {
-            this.scene.start("result", { win: true, levelId: this.levelId, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected });
+            this.scene.start("result", { win: true, levelId: this.levelId, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected, levelTime: this.levelTime });
         });
 
         // ESC pausa, se congela la sala y se abre el menú de pausa encima
@@ -380,6 +381,9 @@ export default class RoomScene extends Phaser.Scene {
     }
 
     update(t, dt) {
+        // tiempo real del nivel (el aura no lo ralentiza)
+        this.levelTime += dt;
+
         // WIP de desbloqueo de caminosss
         if (!this.cleared && this.enemies.countActive(true) === 0) {
             this.unlockBridge();
@@ -389,10 +393,10 @@ export default class RoomScene extends Phaser.Scene {
         // altura del puente hardcodeada por ahora oofff
         if (this.cleared && this.player.x > 700 && Math.abs(this.player.y - 350) < 32) {
             if (this.roomNum == this.levelId + 1){
-                this.scene.start("bonus", { levelId: this.levelId, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected });
+                this.scene.start("bonus", { levelId: this.levelId, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected, levelTime: this.levelTime });
             }
             else {
-                this.scene.start("room", { levelId: this.levelId, roomNum: this.roomNum, playerLife: this.player.life, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected });
+                this.scene.start("room", { levelId: this.levelId, roomNum: this.roomNum, playerLife: this.player.life, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected, levelTime: this.levelTime });
             }
             return;
         }
@@ -409,7 +413,7 @@ export default class RoomScene extends Phaser.Scene {
 
         // Sin vida, pantalla  Gameover
         if (this.player.life === 0) {
-            this.scene.start("result", { win: false, levelId: this.levelId, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected });
+            this.scene.start("result", { win: false, levelId: this.levelId, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected, levelTime: this.levelTime });
         }
     }
 }

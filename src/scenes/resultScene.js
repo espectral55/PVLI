@@ -14,6 +14,7 @@ export default class ResultScene extends Phaser.Scene {
 
         this.enemiesKilled = data.enemiesKilled || 0;
         this.candiesCollected = data.candiesCollected || 0;
+        this.levelTime = data.levelTime || 0;   // <- nueva
 
         // guardamos el nivel completado en el registro para que el parque lo sepa. el resgistry es como un almacén global que comparten las escenas
         if (this.win) {
@@ -52,6 +53,11 @@ export default class ResultScene extends Phaser.Scene {
         this.add.image(285, 330, "candy").setScale(1.5);
         this.add.text(305, 330, "Caramelos obtenidos: " + this.candiesCollected, { font: "bold 16px monospace", fill: "#f3e9e4" }).setOrigin(0, 0.5);
         this.add.text(275, 362, "Enemigos derrotados: " + this.enemiesKilled, { font: "bold 16px monospace", fill: "#f3e9e4" }).setOrigin(0, 0.5);
+
+        // tiempo en formato mm:ss   <- nuevo
+        let totalSec = Math.floor(this.levelTime / 1000);
+        let timeText = String(Math.floor(totalSec / 60)).padStart(2, "0") + ":" + String(totalSec % 60).padStart(2, "0");
+        this.add.text(275, 394, "Tiempo: " + timeText, { font: "bold 16px monospace", fill: "#f3e9e4" }).setOrigin(0, 0.5);
 
         this.createButton(400, 445, "Volver al parque", "park");
         if (!this.win) {
