@@ -43,19 +43,19 @@ preload(){
         this.load.image("giantTree", "assets/Park/Giant_Tree.png");
         this.load.image("chest", "assets/Park/ChestSheet.png");
         this.load.image("flowerAndGrass", "assets/Park/FlowerAndGrass.png");
-
-
-        
-
         // Casa
         this.load.image("stoneGround", "assets/CourseSelectMap/TX Tileset Stone Ground.png");
         this.load.image("walls", "assets/CourseSelectMap/TX Tileset Wall.png");
-
+        // Casa 2
+        this.load.image("room", "assets/House/Room.png");
+        this.load.image("interior", "assets/House/Interiors.png");
         // tile maps
         this.load.tilemapTiledJSON('nivel', 'assets/Maps/nivel.json')
         this.load.tilemapTiledJSON('casa', 'assets/Maps/casa.json')
         this.load.tilemapTiledJSON('parque', 'assets/Maps/parque.json')
-        this.load.tilemapTiledJSON('park', 'assets/Maps/park.json?v=4');
+        this.load.tilemapTiledJSON('park', 'assets/Maps/park.json');
+        this.load.tilemapTiledJSON('house', 'assets/Maps/house.json');
+
         // base para los stikers
         this.load.image("stickerBase", "assets/Stickers/stickerBase.png");
 
