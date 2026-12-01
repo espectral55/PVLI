@@ -36,6 +36,16 @@ preload(){
         this.load.image("structures", "assets/CourseSelectMap/TX Struct.png");
         this.load.image("shopkeeper", "assets/CourseSelectMap/TX Player.png");
         this.load.image("candy", "assets/candy.png");
+        // Parque 2
+        this.load.image("grass2", "assets/Park/GrassTile.png");
+        this.load.image("dirt", "assets/Park/DirtTile.png");
+        this.load.image("stoneAndBush", "assets/Park/stone_and_bush.png");
+        this.load.image("giantTree", "assets/Park/Giant_Tree.png");
+        this.load.image("chest", "assets/Park/ChestSheet.png");
+        this.load.image("flowerAndGrass", "assets/Park/FlowerAndGrass.png");
+
+
+        
 
         // Casa
         this.load.image("stoneGround", "assets/CourseSelectMap/TX Tileset Stone Ground.png");
@@ -45,8 +55,7 @@ preload(){
         this.load.tilemapTiledJSON('nivel', 'assets/Maps/nivel.json')
         this.load.tilemapTiledJSON('casa', 'assets/Maps/casa.json')
         this.load.tilemapTiledJSON('parque', 'assets/Maps/parque.json')
-
-
+        this.load.tilemapTiledJSON('park', 'assets/Maps/park.json?v=4');
         // base para los stikers
         this.load.image("stickerBase", "assets/Stickers/stickerBase.png");
 

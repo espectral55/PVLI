@@ -38,23 +38,26 @@ export default class ParkScene extends Phaser.Scene {
         // this.add.image(400, 30, "parkProps", "statue").setScale(1.2);
         this.createMap();
          // Plaza de piedra
-        this.add.rectangle(400, 535, 90, 130, 0x9b968a);
-        this.add.ellipse(400, 295, 600, 420, 0x9b968a).setStrokeStyle(6, 0x6f6a60);
+        //this.add.rectangle(400, 535, 90, 130, 0x9b968a);
+        //this.add.ellipse(400, 295, 600, 420, 0x9b968a).setStrokeStyle(6, 0x6f6a60);
         
         this.createPeople();
         this.createShop();
 
         // Arco para volver a casa
-        let arch = this.add.image(705, 520, "structures", "arch").setScale(1.3);
-        arch.setInteractive();
-        arch.on("pointerup", () => this.scene.start("house"));
-        this.add.text(705, 470, "CASA", { font: "bold 14px monospace", fill: "#ffffff", backgroundColor: "#3b322c", padding: { x: 6, y: 2 } }).setOrigin(0.5);
-
-        // Jugador
+        let houseBg = this.add.nineslice(705, 550, "buttons", 0, 50, 20, 5, 5, 5, 5).setScale(3);
+        houseBg.setInteractive({ useHandCursor: true });
+        houseBg.on("pointerup", () => this.scene.start("house"));
+        this.add.text(705, 550, "CASA", { 
+        font: "bold 20px monospace", 
+        fill: "#f3e9e4" 
+    }).setOrigin(0.5);
+        
         this.player = new Player(this, 400, 555).setScale(1.5);
 
-        this.physics.add.collider(this.player, this.colitionsLayer);
+       // this.physics.add.collider(this.player, this.colitionsLayer);
         this.physics.add.collider(this.player, this.propsLayer);
+        this.physics.add.collider(this.player, this.grassLayer);
 
         this.createCounters();
         this.createCandyCounter();
@@ -62,25 +65,33 @@ export default class ParkScene extends Phaser.Scene {
     }
 
     createMap(){
-        const map = this.make.tilemap({key: 'parque'});
-        const plantTileset = map.addTilesetImage('PlantTileset', 'plants');
-        const grassTileset = map.addTilesetImage('GrassTileset', 'grass');
-        const propsTileset = map.addTilesetImage('PropsTileset', 'parkProps');
-        const wallsTileset = map.addTilesetImage('WallTileset', 'walls');
+        const map = this.make.tilemap({key: 'park'});
+        const dirtTileset = map.addTilesetImage('DirtTile', 'dirt');
+        const treeTileset = map.addTilesetImage('Giant_Tree', 'giantTree');
+        const grassTileset = map.addTilesetImage('GrassTile', 'grass2');
+        const stoneBushTileset = map.addTilesetImage('stone and bush', 'stoneAndBush');
 
-        const allTilesets = [plantTileset, grassTileset, propsTileset, wallsTileset];
+        const allTilesets = [grassTileset, dirtTileset, treeTileset, stoneBushTileset];
 
+        this.dirtLayer = map.createLayer('Dirt', allTilesets);
         this.grassLayer = map.createLayer('Grass', allTilesets);
-        this.colitionsLayer = map.createLayer('Colisiones', allTilesets);
+        //this.colitionsLayer = map.createLayer('Colisiones', allTilesets);
         this.propsLayer = map.createLayer('Props', allTilesets);
+        this.treeLayer = map.createLayer('BigTree', allTilesets);
+        this.shadowLayer = map.createLayer('TreeShadow', allTilesets);
 
 
-        const offsetX = (800 - map.widthInPixels) / 2;
-        const offsetY = (600 - map.heightInPixels) / 2;
-        [this.grassLayer, this.colitionsLayer, this.propsLayer].forEach(layer => layer.setPosition(offsetX, offsetY));
+        const offsetX = (800 - map.widthInPixels * 2) / 2;
+        const offsetY = (600 - map.heightInPixels * 2) / 2;
+        [this.grassLayer, this.propsLayer, this.treeLayer, this.shadowLayer, this.dirtLayer].forEach(layer => {
+            layer.setScale(2);
+            layer.setPosition(offsetX, offsetY)
 
-        this.colitionsLayer.setCollisionByExclusion([-1]);
+    });
+
+        //this.colitionsLayer.setCollisionByExclusion([-1]);
         this.propsLayer.setCollisionByExclusion([-1]);
+        this.grassLayer.setCollisionByExclusion([-1]);
 
     }
 
@@ -193,13 +204,13 @@ export default class ParkScene extends Phaser.Scene {
 
     // Puesto de la tienda abajo a la izquierda
     createShop() {
-        this.add.image(45, 520, "parkProps", "crate").setScale(1.5);
-        this.add.image(150, 540, "parkProps", "chest").setScale(1.5);
-        let keeper = this.add.image(100, 530, "shopkeeper", "shopkeeper").setScale(1.5);
-        keeper.setInteractive();
-        keeper.on("pointerup", () => this.scene.start("shop"));   // click en el tendero → tienda
-        this.add.image(100, 455, "parkProps", "sign").setScale(1.5);
-        this.add.text(100, 420, "TIENDA", { font: "bold 14px monospace", fill: "#ffffff", backgroundColor: "#6b4a33", padding: { x: 6, y: 2 } }).setOrigin(0.5);
+        let shopBg = this.add.nineslice(95, 550, "buttons", 0, 50, 20, 5, 5, 5, 5).setScale(3);
+        shopBg.setInteractive({ useHandCursor: true });
+        shopBg.on("pointerup", () => this.scene.start("shop"));
+        this.add.text(95, 550, "TIENDA", { 
+        font: "bold 20px monospace", 
+        fill: "#f3e9e4" 
+        }).setOrigin(0.5);
     }
 
     // Almas, izquierda
