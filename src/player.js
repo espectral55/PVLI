@@ -11,6 +11,9 @@ const IDLE = { down: 1, up: 4, left: 7, right: 10 }; // frame del medio de cada 
 
 const SHOTGUN_RANGE = 250; 
 
+const FIRE_COOLDOWN = 300;
+const SHOTGUN_COOLDOWN = 600;
+
 export default class Player extends Phaser.Physics.Arcade.Sprite {
     constructor(scene, x, y) {
         super(scene, x, y, "player", IDLE.down);
@@ -26,6 +29,8 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
         this.damage = this.powerUps.hasUpgrade("damage") ? 2 : 1;
         this.invulnerableTime = 0;
 
+        this.fireCooldown = 0; //ms que faltan para poder disàrar
+
         this.canMove = true; // false mientras hay un popup abierto
         this.facing = "down";
        
@@ -39,8 +44,10 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
 
     shoot(targetX, targetY){
        if(!this.scene.playerBullets) return;
+       if (this.fireCooldown > 0) return;
 
        let hasShotgun = this.powerUps.hasUpgrade("shotgun");
+       this.fireCooldown = hasShotgun ? SHOTGUN_COOLDOWN : FIRE_COOLDOWN;
        let offsets = hasShotgun ? SHOTGUN_ANGLES : [0];
        let center = Phaser.Math.RadToDeg(Phaser.Math.Angle.Between(this.x, this.y, targetX, targetY));
        for (let offset of offsets){
@@ -78,6 +85,11 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     preUpdate(t, dt) {
         // para qe avance la anim
         super.preUpdate(t, dt);  
+
+        //cuenta atras disparo
+        if(this.fireCooldown > 0){
+            this.fireCooldown -= dt;
+        }
 
         //parpadeo mientras invulnerable
         if (this.invulnerableTime > 0){

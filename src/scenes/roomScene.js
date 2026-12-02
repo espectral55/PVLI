@@ -4,7 +4,7 @@ import Enemy from "../Enemies/enemy.js";
 import StaticEnemy from "../Enemies/staticEnemy.js";
 import MeleeEnemy from "../Enemies/meeleEnemy.js";
 import HealerEnemy from "../Enemies/healerEnemy.js";
-import Candy, {getCandies} from "../candy.js";
+import Candy, {getCandies, randomCandyType} from "../candy.js";
 
 //valores para e aura
 const AURA_SLOW = 0.3; //todo va al 30% de velocidad
@@ -14,6 +14,11 @@ const AURA_RECHARGE = 10; //energia que recupera
 //powerups
 const AURA_DRAIN_UPGRADED = 15;
 const MEDKIT_HEAL = 2; 
+
+//caramelos
+const CANDIES_MIN = 1;
+const CANDIES_MAX = 3;
+const CANDY_DROP_CHANCE = 0.35;
 
 // Sala dentro de la mente de una persona 
 export default class RoomScene extends Phaser.Scene {
@@ -59,8 +64,7 @@ export default class RoomScene extends Phaser.Scene {
         this.player.life = this.playerLife;
 
         this.candies = this.add.group();
-        this.candies.add(new Candy(this, 330, 260));        // vale 1
-        this.candies.add(new Candy(this, 420, 420, 5));     // vale 5
+        this.createCandies();  
           this.physics.add.overlap(this.player, this.candies, (player, candy) => {
             if (!candy.collected) this.candiesCollected += candy.value; //solo la primera vez que se toca
             candy.collect();
@@ -161,7 +165,10 @@ export default class RoomScene extends Phaser.Scene {
             let damage = this.player.damage; //1o 2 con la mejora de daño
             if (this.auraActive) damage *= 2; //si activada el jugador hace doble de daño
             enemy.takeDamage(damage);
-            if (enemy.life <= 0) this.enemiesKilled++;
+            if (enemy.life <= 0) {
+                this.enemiesKilled++;
+                this.dropCandy(enemy.x, enemy.y);
+            }
         }
         bullet.destroy();
     }
@@ -222,6 +229,44 @@ export default class RoomScene extends Phaser.Scene {
         }
 
         
+    }
+
+    //caramelos
+    createCandies(){
+        let count = Phaser.Math.Between(CANDIES_MIN, CANDIES_MAX);
+        for (let i = 0; i < count; i++){
+            let pos = this.randomFloorPosition();
+            if (pos){
+                this.candies.add(new Candy(this, pos.x, pos.y, randomCandyType(this.levelId)));
+            }
+        }
+    }
+
+    //busca punto del suelo pa¡¡corrrecto para poner caramelo
+    randomFloorPosition(){
+        for (let tries = 0; tries < 30; tries++){
+           let x = Phaser.Math.Between(200, 600);
+            let y = Phaser.Math.Between(200, 500);
+
+            let onFloor = this.groundLayer.getTileAtWorldXY(x, y) !== null;
+            let blocked = this.wallsLayer.getTileAtWorldXY(x, y) !== null || this.columnLayer.getTileAtWorldXY(x, y) !== null;
+            let nearPlayer = Phaser.Math.Distance.Between(x, y, this.player.x, this.player.y) < 80;
+
+            if (onFloor && !blocked && !nearPlayer) return { x: x, y: y };
+        }
+        return null;
+    }
+
+    //soltar caramelo donde enemigo muerto
+    dropCandy(x, y, chance = CANDY_DROP_CHANCE){
+        if (Phaser.Math.FloatBetween(0, 1) > chance) return;
+        
+        let candy = new Candy(this, x, y, randomCandyType(this.levelId));
+        this.candies.add(candy);
+
+        //saltin al salir
+        candy.setScale(0);
+        this.tweens.add({targets: candy, scale: 2, duration: 250, ease: "Back.Out"});
     }
 
     // Estrellas  flotando en el fondo

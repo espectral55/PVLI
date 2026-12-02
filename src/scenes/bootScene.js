@@ -1,4 +1,5 @@
 import PowerUps from "../powerUps.js";
+import { createCandyTextures } from "../candy.js";
 
 //escena que  arga todas las imagenes una vez, recorta lo q haga falta. crea las ani amciones y pasa al titulo
 export default class BootScene extends Phaser.Scene{
@@ -81,6 +82,8 @@ create() {
     //powerups
     this.registry.set("powerUps", new PowerUps());
     this.createFrames();
+    //caramelos de colores
+    createCandyTextures(this);
     this.createAnims();
     this.scene.start("title");
 }
