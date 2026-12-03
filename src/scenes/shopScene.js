@@ -1,5 +1,6 @@
 import shopItems from "../shopItems.js";
 import {getCandies, spendCandies} from "../candy.js";
+import { STICKER_COUNT, countStickers, getBuyableStickers, unlockRandomSticker } from "../stickers.js";
 
 // Tienda del parque:
 // Solo colocado los botones de comprar todavía no hacen nada
@@ -36,7 +37,7 @@ export default class ShopScene extends Phaser.Scene {
         //una fila por objetoi
         this.rows = [];
         for(let i = 0; i < shopItems.length; i++){
-            this.rows.push(this.createItemRow(shopItems[i], 110 + i * 62));
+            this.rows.push(this.createItemRow(shopItems[i], 105 + i * 56));
         }
 
         //cuando cambian los caramelos del registry se actualiza el contador
@@ -57,7 +58,7 @@ export default class ShopScene extends Phaser.Scene {
     // Fila de la tienda
     //  fondo, icono, nombre, tipo, precio y botón mas de comprar
     createItemRow(item, y) {
-        this.add.rectangle(245, y + 22, 420, 54, 0xf6e9f0).setStrokeStyle(2, 0xe2c3d5);
+        this.add.rectangle(245, y + 22, 420, 50, 0xf6e9f0).setStrokeStyle(2, 0xe2c3d5);
 
         let icon = this.add.image(65, y + 22, item.key, item.frame);
         icon.setDisplaySize(36, 36 * icon.height / icon.width);   // todos los iconos del mismo ancho
@@ -79,22 +80,47 @@ export default class ShopScene extends Phaser.Scene {
         return row;
     }
 
+    //dice si un objeto ya no se puede comprar mas
+    isSoldOut(item){
+        if(item.sticker) return getBuyableStickers(this.registry).length === 0;  // ninguna disponible 
+        if (item.permanent) return this.powerUps.hasUpgrade(item.id); //mejora ya comprada
+        return false;
+    }
+
+    //pone texto de fila segun lo que tnega el player
     updateRow(row){
         let item = row.item;
-        if (item.permanent){
-            let owned = this.powerUps.hasUpgrade(item.id);
-            row.typeText.setText(owned ? "COMPRADO" : "Mejora permanente");
-            row.typeText.setColor(owned ? "#2e9e5b" : "#8a6f7c");
-            row.coin.setVisible(!owned);
-            row.priceText.setVisible(!owned);
-            row.buyButton.setVisible(!owned);
-        }else{
-            row.typeText.setText("Consumible · tienes " + this.powerUps.getCount(item.id));
+        let canBuy = !this.isSoldOut(item);
+        let complete = false;   // true = ya lo tiene todo
+
+        let text;
+        if (item.sticker){
+            let owned = countStickers(this.registry);
+            let buyable = getBuyableStickers(this.registry).length;
+            if (owned >= STICKER_COUNT){
+                text = "COLECCIÓN COMPLETA";
+                complete = true;
+            } else if (buyable === 0){
+                text = "Completa más mentes para conseguir otra";
+            } else {
+                text = "Disponibles: " + buyable + " · tienes " + owned + "/" + STICKER_COUNT;
+            }
+        } else if (item.permanent){
+            complete = !canBuy;
+            text = complete ? "COMPRADO" : "Mejora permanente";
+        } else {
+            text = "Consumible · tienes " + this.powerUps.getCount(item.id);
         }
+        row.typeText.setText(text);
+        row.typeText.setColor(complete ? "#2e9e5b" : "#8a6f7c");
+
+        row.coin.setVisible(canBuy);
+        row.priceText.setVisible(canBuy);
+        row.buyButton.setVisible(canBuy);
     }
 
     buy(item){
-        if(item.permanent && this.powerUps.hasUpgrade(item.id)){
+        if(this.isSoldOut(item)){
             this.showMessage("Ya lo tienes", "#8a6f7c");
             return;
         }
@@ -105,7 +131,12 @@ export default class ShopScene extends Phaser.Scene {
             return;
         }
 
-        if (item.permanent){
+        if(item.sticker){
+            let id = unlockRandomSticker(this.registry);
+            this.showSticker(id);
+            this.showMessage("¡Pegatina nueva! " + countStickers(this.registry) + "/" + STICKER_COUNT, "#2e9e5b");
+        }
+        else if (item.permanent){
             this.powerUps.addUpgrade(item.id);
         }else{
             this.powerUps.addConsumable(item.id);
@@ -114,6 +145,15 @@ export default class ShopScene extends Phaser.Scene {
 
         //actuializamos filas
         this.rows.forEach(row => this.updateRow(row));
+    }
+
+    //enseña en grande la pegatina que te ha tocado
+    showSticker(id){
+        let img = this.add.image(640, 300, "sticker" + id).setDepth(10);
+        let finalScale = 220 / img.height; 
+        img.setScale(0);
+        this.tweens.add({targets: img, scale: finalScale, duration: 300, ease: "Back.Out" });
+        this.tweens.add({ targets: img, alpha: 0, delay: 1500, duration: 400, onComplete: () => img.destroy() });
     }
 
     showMessage(text, color){

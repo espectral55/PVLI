@@ -49,7 +49,7 @@ export function createCandyTextures (scene){
         let pixels = image.data;
         let color = Phaser.Display.Color.IntegerToRGB(type.color);
         for (let i = 0; i < pixels.length; i+= 4){
-            let r = pixels[i], g = pixels[i + 1], b = [i + 2];
+            let r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
             //solo pixeles rojos
             if (r > g+b){
                 let light = r / 255; //1 rojo fuete, menos en las sombras

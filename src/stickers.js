@@ -48,3 +48,20 @@ export function unlockNextSticker(registry) {
     stickers[i] = true;
     return i + 1;
 }
+
+//pegatinas que se pueden comprar
+export function getBuyableStickers(registry){
+    let stickers = getStickers(registry);
+    let done = registry.get("completedLevels") || [];
+    return done.filter(id => !stickers[id - 1]);
+}
+
+//desblpquea una pegatina
+export function unlockRandomSticker(registry){
+    let buyable = getBuyableStickers(registry);
+    if (buyable.length === 0) return 0;
+
+    let id = Phaser.Utils.Array.GetRandom(buyable);
+    unlockSticker(registry, id);
+    return id;
+}
