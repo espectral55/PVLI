@@ -4,7 +4,7 @@ export default class Bullet extends Phaser.Physics.Arcade.Sprite{
 
         this.scene.add.existing(this);
         this.scene.physics.add.existing(this);
-        this.setScale(0.2);
+        //this.setScale(0.2);
         
         this.startX = x;
         this.startY = y;

@@ -70,12 +70,9 @@ preload(){
         }
 
 
-        
-
-
-
         // Bala
-        this.load.image("bullet", "assets/blue_bullet.png");
+        this.load.image("bullet", "assets/BlueBullet.png");
+        this.load.image("pinkBullet", "assets/PinkBullet")
 }
 
 create() {
