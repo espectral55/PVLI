@@ -1,5 +1,24 @@
 import PowerUps from "../powerUps.js";
 import { createCandyTextures } from "../candy.js";
+import { createSparkTexture, createGlowTexture } from "../vfx.js";
+
+//barra carga
+const BAR_WIDTH = 400;
+const BAR_HEIGHT = 40;
+const BAR_Y = 340;
+
+//por si queremos q espere a input o no
+const WAIT_FOR_INPUT = true;
+
+//consejos aleatorios
+const TIPS = [
+    "SHIFT con la barra de aura llena ralentiza el tiempo.",
+    "Con el aura activa haces doble de daño, pero un golpe te rompe.",
+    "Los caramelos azules, verdes y dorados valen más.",
+    "En la tienda puedes comprar pegatinas de mentes ya completadas.",
+    "Q usa un botiquín y cura 2 de vida.",
+    "Los curanderos protegen a los demás: elimínalos primero."
+];
 
 //escena que  arga todas las imagenes una vez, recorta lo q haga falta. crea las ani amciones y pasa al titulo
 export default class BootScene extends Phaser.Scene{
@@ -9,7 +28,7 @@ export default class BootScene extends Phaser.Scene{
 
 
 preload(){
-         // Imagen entera
+        // Imagen entera
         this.load.image("baseBackground", "assets/Base.png");
         this.load.image("titleImage", "assets/titlescreen.png");
 
@@ -72,7 +91,7 @@ preload(){
 
         // Bala
         this.load.image("bullet", "assets/BlueBullet.png");
-        this.load.image("pinkBullet", "assets/PinkBullet")
+        this.load.image("pinkBullet", "assets/PinkBullet.png")
 }
 
 create() {
@@ -81,10 +100,14 @@ create() {
     this.createFrames();
     //caramelos de colores
     createCandyTextures(this);
+
+    //texturas
+    createSparkTexture(this);
+    createGlowTexture(this);
+
     this.createAnims();
     this.scene.start("title");
 }
-
 
 // Algunas imágenes tienen objetos de distintos tamaños
 //add(nombre, 0, x, y, ancho, alto)

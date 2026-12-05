@@ -1,3 +1,6 @@
+import { burst } from "./vfx.js";
+
+
 //tipo de caramelos 
 //cuanto vale, su color, sus prob de salir 
 export const CANDY_TYPES =[
@@ -92,6 +95,7 @@ export default class Candy extends Phaser.Physics.Arcade.Sprite {
         scene.physics.add.existing(this);
 
         this.value = type.value;
+        this.sparkColor = type.color || 0xff4d4d;   // color chispas
         this.collected = false;
 
         // no m gusta mucho esta anim pero cuando tengamos un sp0rite propio ya me ocupare
@@ -104,6 +108,9 @@ export default class Candy extends Phaser.Physics.Arcade.Sprite {
         this.collected = true;
 
         addCandies(this.scene.registry, this.value);
+
+        //chispas
+        burst(this.scene, this.x, this.y, { color: this.sparkColor, count: 6, speed: 80, lifespan: 350, scale: 0.8 });
 
         //texto que indica el valor del caramelo
         let text = this.scene.add.text(this.x, this.y - 12, "+" + this.value, {

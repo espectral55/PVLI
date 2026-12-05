@@ -4,7 +4,9 @@ import Enemy from "../Enemies/enemy.js";
 import StaticEnemy from "../Enemies/staticEnemy.js";
 import MeleeEnemy from "../Enemies/meeleEnemy.js";
 import HealerEnemy from "../Enemies/healerEnemy.js";
-import Candy, {getCandies, randomCandyType} from "../candy.js";
+import Boss from "../Enemies/boss.js";
+import Candy, {CANDY_TYPES, getCandies, randomCandyType} from "../candy.js";
+import { burst, ring, deathExplosion, screenFlash } from "../vfx.js";
 
 //valores para e aura
 const AURA_SLOW = 0.3; //todo va al 30% de velocidad
@@ -19,6 +21,10 @@ const MEDKIT_HEAL = 2;
 const CANDIES_MIN = 1;
 const CANDIES_MAX = 3;
 const CANDY_DROP_CHANCE = 0.35;
+
+//jefe
+const BOSS_LEVELS = [5, 6]; //niveles que tienen boss en ultima sla
+const BOSS_CANDIES = 8; //caramelos que suelta al moirir
 
 // Sala dentro de la mente de una persona 
 export default class RoomScene extends Phaser.Scene {
@@ -42,6 +48,9 @@ export default class RoomScene extends Phaser.Scene {
 
 
     create() {
+        
+        this.cameras.main.fadeIn(300, 13, 11, 20);   // entra desde negro
+
         this.cameras.main.setBackgroundColor("#0d0b14");   // fondo oscuro de la mente
 
         //estado del aura
@@ -167,7 +176,12 @@ export default class RoomScene extends Phaser.Scene {
             enemy.takeDamage(damage);
             if (enemy.life <= 0) {
                 this.enemiesKilled++;
-                this.dropCandy(enemy.x, enemy.y);
+                deathExplosion(this, enemy.x, enemy.y, enemy.isBoss);
+                if (enemy.isBoss) this.dropBossReward(enemy.x, enemy.y);
+                else this.dropCandy(enemy.x, enemy.y);
+            } else {
+                //chispitas
+                burst(this,bullet.x, bullet.y, { color: 0xff9ad5, count: 4, speed: 80, lifespan: 220, scale: 0.6 }); 
             }
         }
         bullet.destroy();
@@ -198,6 +212,13 @@ export default class RoomScene extends Phaser.Scene {
     }
 
     createEnemies(){
+        //ultma sala de un nivel con jefe
+        if (BOSS_LEVELS.includes(this.levelId) && this.roomNum === this.levelId){
+            this.createBoss();
+            return;
+        }
+
+
         let option = Phaser.Math.RND.between(1, 4);
         if (option == 1){
             this.enemy = new MeleeEnemy(this, Phaser.Math.RND.between(400, 620),Phaser.Math.RND.between(200, 500)).setScale(2).play("aggressor_idle");
@@ -267,6 +288,38 @@ export default class RoomScene extends Phaser.Scene {
         //saltin al salir
         candy.setScale(0);
         this.tweens.add({targets: candy, scale: 2, duration: 250, ease: "Back.Out"});
+    }
+
+    //caramelos al morir jefe
+    dropBossReward(x, y){
+        for (let i = 0; i < BOSS_CANDIES; i++){
+            //caramelos en circulo donde estaba el boss
+            let angle = Phaser.Math.DegToRad((360 / BOSS_CANDIES) * i);
+            let candyX = x + Math.cos(angle) * 60;
+            let candyY = y + Math.sin(angle) * 60;
+
+            //tipos de caramlos q salen, todos menos rojo
+            let type = CANDY_TYPES[Phaser.Math.Between(1,3)];
+            let candy = new Candy (this, candyX, candyY, type);
+            this.candies.add(candy);
+
+            candy.setScale(0);
+            this.tweens.add({ targets: candy, scale: 2, duration: 300, delay: i * 60, ease: "Back.Out" });
+        }
+    }
+
+    createBoss(){
+        let boss = new Boss(this, 560,350);
+        this.enemies.add(boss);
+
+        //cartel jefe
+        let warning = this.add.text(400, 300, "¡JEFE!", { font: "bold 64px monospace", fill: "#ff5a7a", stroke: "#000000", strokeThickness: 6 }).setOrigin(0.5).setDepth(30);
+        warning.setScale(0);
+        this.tweens.add({ targets: warning, scale: 1, duration: 300, ease: "Back.Out" });
+        this.tweens.add({ targets: warning, alpha: 0, delay: 1200, duration: 400, onComplete: () => warning.destroy() });
+
+        ring(this, boss.x, boss.y, 0xff5a7a, 150, 600);
+        this.cameras.main.shake(300, 0.006);
     }
 
     // Estrellas  flotando en el fondo
@@ -373,6 +426,10 @@ export default class RoomScene extends Phaser.Scene {
         this.slowOverlay.setVisible(true);
         this.aura.setScale(2.4).setAlpha(0.9);
         this.auraLabel.setText("AURA REDUCIDA").setColor("#ff8fb8");
+        
+        //onda azul
+        ring(this, this.player.x, this.player.y, 0x7fd6ff, 140, 500);
+        screenFlash(this, 0x7fd6ff, 0.15, 300);
     }
 
     endAura(){

@@ -8,6 +8,8 @@ export default class HouseScene extends Phaser.Scene {
     }
 
     create() {
+        this.cameras.main.fadeIn(300, 13, 11, 20);   // entra desde negro
+
         this.cameras.main.setBackgroundColor("#14111a");
 
         this.createMap();

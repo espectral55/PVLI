@@ -1,4 +1,5 @@
 import Bullet from "../bullet.js";
+import { flashSprite } from "../vfx.js";
 
 //patron balas
 const BULLET_SPEED = 200;
@@ -57,6 +58,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
             this.destroy();
         } else {
             this.updateHealthBar();
+            flashSprite(this); //parpadea en blanco al resibir daño
         }
     }
 

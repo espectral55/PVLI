@@ -1,4 +1,5 @@
 import Bullet from "./bullet.js";
+import {ring, screenFlash} from "./vfx.js";
 
 const SPEED = 150; // para las anims
 
@@ -65,6 +66,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
         //escudo
         if (this.powerUps.useConsumable("shield")){
             this.invulnerableTime = INVULNERABLE_TIME;
+            ring(this.scene, this.x, this.y,0x7fd6ff, 40, 300);   // aro azul, el escudo ha parado el golpe
             return;
         }
 
@@ -73,6 +75,11 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
             amount = this.life;
         }
         this.life -= amount;
+
+        // temblor de pantalla y destello rojo para notar el golpe
+        this.scene.cameras.main.shake(150, 0.005);
+        screenFlash(this.scene, 0xff3355, 0.12, 180);
+        
         if (this.life < 0){
             this.life = 0;
         }

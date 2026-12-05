@@ -11,6 +11,8 @@ export default class ShopScene extends Phaser.Scene {
 
     create() {
 
+        //console.log("objetos en la tienda:", shopItems.length);
+
         this.powerUps = this.registry.get("powerUps");
 
         this.cameras.main.setBackgroundColor("#fdfafb");
@@ -135,13 +137,11 @@ export default class ShopScene extends Phaser.Scene {
             let id = unlockRandomSticker(this.registry);
             this.showSticker(id);
             this.showMessage("¡Pegatina nueva! " + countStickers(this.registry) + "/" + STICKER_COUNT, "#2e9e5b");
-        }
-        else if (item.permanent){
-            this.powerUps.addUpgrade(item.id);
         }else{
-            this.powerUps.addConsumable(item.id);
+            if (item.permanent) this.powerUps.addUpgrade(item.id);
+            else this.powerUps.addConsumable(item.id);
+             this.showMessage("¡Comprado: " + item.name + "!", "#2e9e5b");
         }
-        this.showMessage("¡Comprado: " + item.name + "!", "#2e9e5b");
 
         //actuializamos filas
         this.rows.forEach(row => this.updateRow(row));
