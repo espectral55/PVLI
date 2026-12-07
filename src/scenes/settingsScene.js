@@ -28,7 +28,14 @@ export default class SettingsScene extends Phaser.Scene {
         super({ key: "settings" });
     }
 
+    init(data){
+        this.from = data.from || null;
+    }
+
     create() {
+
+if(this.from) this.scene.bringToTop();
+
         this.cameras.main.setBackgroundColor("#14111a");
         this.settings = getSettings(this.registry);
         //console.log(this.settings);
@@ -59,7 +66,7 @@ export default class SettingsScene extends Phaser.Scene {
             this.scale.off(Phaser.Scale.Events.LEAVE_FULLSCREEN, refreshFullscreen);
         });
 
-        this.createButton(400, 465, "Volver", "title");
+        this.createButton(400, 465, "Volver", () => this.goBack());
     }
 
     createVolumenRow(label, key, y, color, beepFrequency){
@@ -128,13 +135,23 @@ export default class SettingsScene extends Phaser.Scene {
         return refresh;
     }
 
+    //cierra los ajustes y vuelve a la escena donde se llamo
+    goBack(){
+        if(this.from){
+            this.scene.resume(this.from);
+            this.scene.stop();
+        }else{
+            this.scene.start("title");
+        }
+    }
+
     // Igual que en el título
-    createButton(x, y, label, sceneKey) {
+    createButton(x, y, label, onClick) {
         let bg = this.add.nineslice(x, y, "buttons", 0, 80, 15, 5, 5, 5, 5).setScale(3);
         this.add.text(x, y - 2, label, { font: "bold 18px monospace", fill: "#f3e9e4" }).setOrigin(0.5);
         bg.setInteractive();
         bg.on("pointerover", () => bg.setTint(0xffc9e8));
         bg.on("pointerout", () => bg.clearTint());
-        bg.on("pointerup", () => this.scene.start(sceneKey));
+        bg.on("pointerup", onClick);
     }
 }

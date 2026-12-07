@@ -36,4 +36,16 @@ export default class PowerUps extends Phaser.Events.EventEmitter {
         this.emit("consumables-changed", id, this.#consumables[id]);
         return true;
     }
+
+    //devuelve lo guardado como un objeto sencillo
+    save(){
+        return {upgrades: [...this.#upgrades], consumables: {...this.#consumables}};
+    }
+
+
+    //restaura a partir de save
+    load(data){
+        this.#upgrades = Array.isArray(data.upgrades) ? [...data.upgrades] : [];
+        this.#consumables = {shield: 0, medkit: 0, ...(data.consumables || {})};
+    }
 }

@@ -30,6 +30,15 @@ export default class HouseScene extends Phaser.Scene {
 
 
         this.add.text(160, 544, "CASA", { font: "bold 18px monospace", fill: "#b8a9a3" });
+
+        // esc abre menú 
+        this.add.text(640, 544, "ESC: menú", { font: "bold 14px monospace", fill: "#b8a9a3" }).setOrigin(1, 0);
+        this.input.keyboard.on("keydown-ESC", () => this.openMenu());
+    }
+
+    openMenu() {
+        this.scene.pause();
+        this.scene.launch("pause", { from: "house", canSave: true });
     }
 
     // createMap(){

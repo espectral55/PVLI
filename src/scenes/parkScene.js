@@ -62,6 +62,16 @@ export default class ParkScene extends Phaser.Scene {
         this.createCounters();
         this.createCandyCounter();
         this.stickerMenu = new StickerMenu(this, 715, 80);
+    
+        this.add.text(400, 12, "ESC: menú", { font: "bold 14px monospace", fill: "#ffffff", backgroundColor: "#00000088", padding: { x: 4, y: 1 } }).setOrigin(0.5, 0);
+        this.input.keyboard.on("keydown-ESC", () => this.openMenu());
+    }
+
+    openMenu() {
+        // con un popup o con las pegatinas abiertas no se abre el menu
+        if (this.levelPopup || this.stickerMenu.isOpen) return;
+        this.scene.pause();
+        this.scene.launch("pause", { from: "park", canSave: false });
     }
 
     createMap(){

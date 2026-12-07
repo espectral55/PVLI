@@ -1,4 +1,5 @@
 // Pantalla de inicio
+import { hasSave, loadGame, newGame } from "../saveGame.js";
 
 export default class TitleScene extends Phaser.Scene{
     constructor() {
@@ -18,28 +19,40 @@ export default class TitleScene extends Phaser.Scene{
 
         // Título
         this.add.text(60, 60, "IDENTITY", { font: "bold 64px monospace", fill: "#3a2a33" });
-        this.add.text(64, 132, "(título pendiente de cambio)", { font: "bold 14px monospace", fill: "#9a7f8c" });
+        //this.add.text(64, 132, "(título pendiente de cambio)", { font: "bold 14px monospace", fill: "#9a7f8c" });
 
         // Protagonista 
         //this.add.sprite(620, 330, "player", 1).setScale(6).play("player_down");
 
-        // Botones, cada uno lleva a una escena
-        this.createButton(190, 230, "Continuar", "loading", { next: "house", text: "Recuperando tus recuerdos" });
-        this.createButton(190, 290, "Nueva partida", "loading", { next: "house", text: "Despertando" });
-        this.createButton(190, 350, "Ajustes", "settings");
-        this.createButton(190, 410, "Créditos", "credits");
+       // Botones. continuar solo funciona si hay partida guardada
+        this.createButton(190, 230, "Continuar", () => {
+            loadGame(this.registry);
+            this.scene.start("loading", { next: "house", text: "Recuperando tus recuerdos" });
+        }, !hasSave());
+        this.createButton(190, 290, "Nueva partida", () => {
+            newGame(this.registry);
+            this.scene.start("loading", { next: "house", text: "Despertando" });
+        });
+        // {} para que los ajustes sepan que vienen del título 
+        this.createButton(190, 350, "Ajustes", () => this.scene.start("settings", {}));
+        this.createButton(190, 410, "Créditos", () => this.scene.start("credits"));
     }
    
     // Botón
     // nineslice(x, y, clave, frame, ancho, alto, bordeIzq, bordeDer, bordeArriba, bordeAbajo)
-    createButton(x, y, label, sceneKey, data) {
+   createButton(x, y, label, onClick, disabled = false) {
         let bg = this.add.nineslice(x, y, "buttons", 0, 80, 15, 5, 5, 5, 5).setScale(3);
-        this.add.text(x, y - 2, label, { font: "bold 18px monospace", fill: "#f3e9e4" }).setOrigin(0.5);
+        let text = this.add.text(x, y - 2, label, { font: "bold 18px monospace", fill: "#f3e9e4" }).setOrigin(0.5);
 
+        if (disabled) {
+            bg.setAlpha(0.35);
+            text.setAlpha(0.35);
+            return;
+        }
         bg.setInteractive();
         bg.on("pointerover", () => bg.setTint(0xffc9e8));      // ratón encima, se ilumina
         bg.on("pointerout", () => bg.clearTint());
-        bg.on("pointerup", () => this.scene.start(sceneKey, data));  // flecha para que funcione el this
+        bg.on("pointerup", onClick);
     }
 }
 
