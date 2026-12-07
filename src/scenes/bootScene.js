@@ -2,23 +2,6 @@ import PowerUps from "../powerUps.js";
 import { createCandyTextures } from "../candy.js";
 import { createSparkTexture, createGlowTexture } from "../vfx.js";
 
-//barra carga
-const BAR_WIDTH = 400;
-const BAR_HEIGHT = 40;
-const BAR_Y = 340;
-
-//por si queremos q espere a input o no
-const WAIT_FOR_INPUT = true;
-
-//consejos aleatorios
-const TIPS = [
-    "SHIFT con la barra de aura llena ralentiza el tiempo.",
-    "Con el aura activa haces doble de daño, pero un golpe te rompe.",
-    "Los caramelos azules, verdes y dorados valen más.",
-    "En la tienda puedes comprar pegatinas de mentes ya completadas.",
-    "Q usa un botiquín y cura 2 de vida.",
-    "Los curanderos protegen a los demás: elimínalos primero."
-];
 
 //escena que  arga todas las imagenes una vez, recorta lo q haga falta. crea las ani amciones y pasa al titulo
 export default class BootScene extends Phaser.Scene{
