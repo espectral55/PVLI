@@ -17,7 +17,7 @@ export default class HouseScene extends Phaser.Scene {
         this.add.rectangle(400, 300, 480, 354).setStrokeStyle(10, 0x3b322c);
 
         // Jugador
-        this.player = new Player(this, 400, 420).setScale(1.5);
+        this.player = new Player(this, 400, 350).setScale(1.5);
 
         this.physics.add.collider(this.player, this.wallsLayer);
         this.physics.add.collider(this.player, this.propsLayer);
