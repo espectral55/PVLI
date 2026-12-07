@@ -1,11 +1,14 @@
 //efecto visuales simples
 
+import { getSettings } from "./settings.js";
+
 export function createSparkTexture(scene){
     if (scene.textures.exists("spark")) return;
     let g = scene.add.graphics();
     g.fillStyle(0xffffff, 1);
      g.fillCircle(4, 4, 4);
     g.generateTexture("spark", 8, 8);   // lo guarda como textura 
+    g.destroy();
 }
 
 export function createGlowTexture(scene) {
@@ -22,8 +25,16 @@ export function createGlowTexture(scene) {
 }
 
 export function screenFlash(scene, color = 0xffffff, alpha = 0.2, duration = 200){
+    if (!getSettings (scene.registry).flash) return; 
     let overlay = scene.add.rectangle(400,300,900,700, color, alpha).setDepth(50);
     scene.tweens.add({ targets: overlay, alpha: 0, duration: duration, onComplete: () => overlay.destroy() });
+}
+
+
+//temblor de camara
+export function shake(scene, duration, intensity){
+    if (!getSettings (scene.registry).shake) return; 
+    scene.cameras.main.shake(duration, intensity);
 }
 
 export function burst(scene, x, y, options = {}) {
@@ -62,7 +73,7 @@ export function deathExplosion(scene, x, y, big = false) {
     ring(scene, x, y, 0xf4a8d9, 40 * k, 350);
 
     if (big) {
-        scene.cameras.main.shake(400, 0.012);
+        shake(scene, 400, 0.012);
         screenFlash(scene, 0xffffff, 0.2, 300);
     }
 }

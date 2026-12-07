@@ -1,5 +1,5 @@
 import Bullet from "./bullet.js";
-import {ring, screenFlash} from "./vfx.js";
+import {ring, screenFlash, shake} from "./vfx.js";
 
 const SPEED = 150; // para las anims
 
@@ -77,7 +77,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
         this.life -= amount;
 
         // temblor de pantalla y destello rojo para notar el golpe
-        this.scene.cameras.main.shake(150, 0.005);
+        shake(this.scene, 150, 0.005);
         screenFlash(this.scene, 0xff3355, 0.12, 180);
         
         if (this.life < 0){

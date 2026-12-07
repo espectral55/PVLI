@@ -18,7 +18,8 @@ var config = {
 	parent: "juego",
 	pixelArt: true, // pixelart no se ve borroso al escalarlo
 	scale: {
-		autoCenter: Phaser.Scale.CENTER_HORIZONTALLY
+		autoCenter: Phaser.Scale.CENTER_HORIZONTALLY, 
+		fullscreenTarget: "juego"
 	},
 	physics: {
 		default : 'arcade',

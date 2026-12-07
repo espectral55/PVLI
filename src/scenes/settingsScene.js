@@ -31,7 +31,7 @@ export default class SettingsScene extends Phaser.Scene {
     create() {
         this.cameras.main.setBackgroundColor("#14111a");
         this.settings = getSettings(this.registry);
-
+        //console.log(this.settings);
         // Panel 
         this.add.nineslice(400, 290, "buttons", 0, 187, 140, 5, 5, 5, 5).setScale(3);
         this.add.text(400, 118, "AJUSTES", { font: "bold 32px monospace", fill: "#f3e9e4" }).setOrigin(0.5);
@@ -43,34 +43,89 @@ export default class SettingsScene extends Phaser.Scene {
             setSettings(this.registry, "shake" , !this.settings.shake);
             shake(this, 200, 0.006); //se ve al momento si se acaba de activar
         });
-        this.createToggleRow("Destellos", 240, ()  => this.settings.flash, () => {
-            setSettings(this.registry, "flash" , !this.registry.flash);
+        this.createToggleRow("Destellos", 340, ()  => this.settings.flash, () => {
+            setSettings(this.registry, "flash" , !this.settings.flash);
             screenFlash(this, 0xffffff, 0.15, 250);
         });
 
         //pantalla completa
+        let refreshFullscreen = this.createToggleRow("Pantalla completa", 395, () => this.scale.isFullscreen, () => this.scale.toggleFullscreen(), true);
+        //con esc se sale de la pantalla completa directamente
+        this.scale.on(Phaser.Scale.Events.ENTER_FULLSCREEN, refreshFullscreen);
+        this.scale.on(Phaser.Scale.Events.LEAVE_FULLSCREEN, refreshFullscreen);
+        //al cerrrar escena dejamos de escuchar
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>{
+            this.scale.off(Phaser.Scale.Events.ENTER_FULLSCREEN, refreshFullscreen);
+            this.scale.off(Phaser.Scale.Events.LEAVE_FULLSCREEN, refreshFullscreen);
+        });
+
+        this.createButton(400, 465, "Volver", "title");
+    }
+
+    createVolumenRow(label, key, y, color, beepFrequency){
+        this.add.text(LABEL_X, y, label, STYLE).setOrigin(0,0.5);
+        let valueText = this.add.text(VALUE_X, y, "", STYLE).setOrigin(0, 0.5);
         
+        //cudrados barra´
+        let segments = [];
+        for (let i = 0; i < SEGMENTS; i ++){
+            let x= BAR_X + i * (SEG_W + SEG_GAP) + SEG_W / 2;
+            let segment = this.add.rectangle (x,y, SEG_W, SEG_H, COLOR_OFF);
+            segment.setInteractive({useHandCursor: true});
+            segment.on("pointerup", () => setVolume((i+1) / SEGMENTS));
+            segments.push(segment);
+        }
 
-        let style = { font: "bold 18px monospace", fill: "#f3e9e4" };
+        //cuadrados encendidos
+        let redraw = () =>{
+            let lit = Math.round(this.settings[key] * SEGMENTS);
+            segments.forEach((segment, i) => segment.setFillStyle(i < lit ? color : COLOR_OFF));
+            valueText.setText(Math.round(this.settings[key] * 100) + "%");
+        };
 
-        // Música
-        // menos, barra, más 
-        this.add.text(170, 198, "Música", style);
-        this.add.image(330, 210, "icons", 18).setScale(3);
-        this.add.image(460, 210, "auraBars", 41).setScale(4.5);   // barra rosa
-        this.add.image(590, 210, "icons", 8).setScale(3);
+        let setVolume = (value) => {
+            value = Phaser.Math.Clamp(Math.round(value * 10) / 10, 0 ,1); //redondeando
+            setSettings(this.registry, key, value);
+            redraw();
+            playBeep(this, value, beepFrequency); //para que se oiga al volumen puesto
+        };
 
-        // Efectos
-        this.add.text(170, 278, "Efectos", style);
-        this.add.image(330, 290, "icons", 18).setScale(3);
-        this.add.image(460, 290, "auraBars", 9).setScale(4.5);    // barra azul
-        this.add.image(590, 290, "icons", 8).setScale(3);
+        //botones mas y menos
+        let minus = this.add.image(MINUS_X, y, "icons", 18).setScale(3);
+        let plus = this.add.image(PLUS_X, y, "icons", 8).setScale(3);
+        [[minus, -0.1], [plus, 0.1]].forEach(([button, step]) => {
+            button.setInteractive({useHandCursor: true});
+            button.on("pointerover", () => button.setTint(0xffc9e8));
+            button.on("pointerout", () => button.clearTint());
+            button.on("pointerup", () => setVolume(this.settings[key] + step));
+        });
 
-        // Pantalla completa
-        this.add.text(170, 358, "Pantalla completa", style);
-        this.add.image(590, 370, "icons", 10).setScale(3);
+        redraw();
+    }
 
-        this.createButton(400, 470, "Volver", "title");
+    //fila con interruptores
+    createToggleRow(label, y, isOn, onClick, refreshLater = false){
+        this.add.text(LABEL_X, y, label, STYLE).setOrigin(0, 0.5);
+        let track = this.add.rectangle(TOGGLE_X, y, 64, 28, COLOR_OFF).setStrokeStyle(2,0xe2c3d5 );
+        let knob = this.add.rectangle(TOGGLE_X - 18, y, 22, 22,  0xf3e9e4);
+        let valueText = this.add.text(VALUE_X, y, "", STYLE).setOrigin(0, 0.5);
+
+        let refresh = () => {
+            let on = isOn();
+            track.setFillStyle(on ? COLOR_MUSIC : COLOR_OFF);
+            valueText.setText(on ? "SI" : "NO");
+            //desliza bolita
+            this.tweens.add({targets: knob, x: TOGGLE_X + (on ? 18 : -18), duration: 120});
+        };
+
+        track.setInteractive({useHandCursor: true});
+        track.on("pointerup", () => {
+            onClick();
+            if(!refreshLater)refresh();
+        });
+
+        refresh();
+        return refresh;
     }
 
     // Igual que en el título

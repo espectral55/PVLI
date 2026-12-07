@@ -1,7 +1,7 @@
 import PowerUps from "../powerUps.js";
 import { createCandyTextures } from "../candy.js";
 import { createSparkTexture, createGlowTexture } from "../vfx.js";
-
+import { setupFullscreen } from "../settings.js";
 
 //escena que  arga todas las imagenes una vez, recorta lo q haga falta. crea las ani amciones y pasa al titulo
 export default class BootScene extends Phaser.Scene{
@@ -95,6 +95,7 @@ create() {
     createGlowTexture(this);
 
     this.createAnims();
+    setupFullscreen(this.scale); //para que la pantalla completa se escale al monitor
     this.scene.start("title");
 }
 

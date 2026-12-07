@@ -1,4 +1,5 @@
 import Enemy from "./enemy.js";
+import { shake } from "../vfx.js";
 
 //vida y tamaño
 const BOSS_LIFE = 40;
@@ -86,7 +87,7 @@ export default class Boss extends Enemy {
         this.setTint(this.baseTint);
         this.pauseTimer = PHASE_CHANGE_PAUSE;
         this.setVelocity(0,0);
-        this.scene.cameras.main.shake(250, 0.008);
+        shake(this.scene, 250, 0.008);
     }
 
     preUpdate(t, dt){

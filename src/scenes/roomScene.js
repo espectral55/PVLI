@@ -6,7 +6,7 @@ import MeleeEnemy from "../Enemies/meeleEnemy.js";
 import HealerEnemy from "../Enemies/healerEnemy.js";
 import Boss from "../Enemies/boss.js";
 import Candy, {CANDY_TYPES, getCandies, randomCandyType} from "../candy.js";
-import { burst, ring, deathExplosion, screenFlash } from "../vfx.js";
+import { burst, ring, deathExplosion, screenFlash , shake} from "../vfx.js";
 
 //valores para e aura
 const AURA_SLOW = 0.3; //todo va al 30% de velocidad
@@ -190,6 +190,9 @@ export default class RoomScene extends Phaser.Scene {
 
     createMap(){
         let option = Phaser.Math.RND.between(0, 4);
+        if (BOSS_LEVELS.includes(this.levelId) && this.roomNum === this.levelId){
+            option = 0;
+        }
         const map = this.make.tilemap({key: 'nivel' + option});
         const tileset = map.addTilesetImage('nivelTileset', 'dungeon');
 
@@ -340,7 +343,7 @@ export default class RoomScene extends Phaser.Scene {
         this.tweens.add({ targets: warning, alpha: 0, delay: 1200, duration: 400, onComplete: () => warning.destroy() });
 
         ring(this, boss.x, boss.y, 0xff5a7a, 150, 600);
-        this.cameras.main.shake(300, 0.006);
+        shake(this, 300, 0.006);
     }
 
     // Estrellas  flotando en el fondo

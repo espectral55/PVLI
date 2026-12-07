@@ -30,7 +30,7 @@ export default class LoadingScene extends Phaser.Scene {
     //data, lo que manda la escena anterior
     init(data){
         this.nextScene = data.next || "house";
-        this.message = data.next || "Cargando";
+        this.message = data.text || "Cargando";
         this.progress = 0; //de 0 a 1, lo mueve un tween
         this.litCount = 0; //cuantas mentes estan ya encendidas
         this.finished = false;
