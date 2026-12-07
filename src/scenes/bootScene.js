@@ -70,7 +70,13 @@ preload(){
         this.load.image("room", "assets/House/Room.png");
         this.load.image("interior", "assets/House/Interiors.png");
         // tile maps
-        this.load.tilemapTiledJSON('nivel', 'assets/Maps/nivel.json')
+        this.load.tilemapTiledJSON('nivel0', 'assets/Maps/nivel0.json')
+        this.load.tilemapTiledJSON('nivel1', 'assets/Maps/nivel1.json')
+        this.load.tilemapTiledJSON('nivel2', 'assets/Maps/nivel2.json')
+        this.load.tilemapTiledJSON('nivel3', 'assets/Maps/nivel3.json')
+        this.load.tilemapTiledJSON('nivel4', 'assets/Maps/nivel4.json')
+
+
         this.load.tilemapTiledJSON('casa', 'assets/Maps/casa.json')
         this.load.tilemapTiledJSON('parque', 'assets/Maps/parque.json')
         this.load.tilemapTiledJSON('park', 'assets/Maps/park.json');

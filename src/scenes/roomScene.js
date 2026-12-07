@@ -65,7 +65,7 @@ export default class RoomScene extends Phaser.Scene {
         this.auraDrain = this.powerUps.hasUpgrade("aura") ? AURA_DRAIN_UPGRADED : AURA_DRAIN;
 
         this.createBackground();
-        this.createMap();
+        let numLevelMap = this.createMap();
 
         // Jugador con el aura alrededor
         this.aura = this.add.image(240, 350, "effects", 5).setScale(1.6).setAlpha(0.5);
@@ -109,6 +109,7 @@ export default class RoomScene extends Phaser.Scene {
         this.input.on("pointerdown", (pointer)=>{
             if (pointer.leftButtonDown()){
                 this.player.shoot(pointer.worldX, pointer.worldY);
+                console.log(pointer.worldX + " " + pointer.worldY);
             }
         })
 
@@ -144,15 +145,15 @@ export default class RoomScene extends Phaser.Scene {
             this
         )
 
-        this.createEnemies();
+        this.createEnemies(numLevelMap);
 
         this.physics.add.collider(this.player, this.wallsLayer);
-        this.physics.add.collider(this.player, this.columnLayer);
+        this.physics.add.collider(this.player, this.emptyLayer);
         this.physics.add.collider(this.player, this.leftBridgeLayer);
         this.rightBridgeCol = this.physics.add.collider(this.player, this.rightBridgeLayer);
 
         this.physics.add.collider(this.enemies, this.wallsLayer);
-        this.physics.add.collider(this.enemies, this.columnLayer);
+        this.physics.add.collider(this.enemies, this.emptyLayer);
         this.physics.add.collider(this.enemies, this.leftBridgeLayer);
         this.physics.add.collider(this.enemies, this.rightBridgeLayer);
 
@@ -188,18 +189,19 @@ export default class RoomScene extends Phaser.Scene {
     }
 
     createMap(){
-        const map = this.make.tilemap({key: 'nivel'});
+        let option = Phaser.Math.RND.between(0, 4);
+        const map = this.make.tilemap({key: 'nivel' + option});
         const tileset = map.addTilesetImage('nivelTileset', 'dungeon');
 
         this.groundLayer = map.createLayer('Ground', tileset);
         this.wallsLayer = map.createLayer('Walls', tileset);
-        this.columnLayer = map.createLayer('Column', tileset);
+        this.emptyLayer = map.createLayer('Empty', tileset);
         this.leftBridgeLayer = map.createLayer('LeftBridge', tileset);
         this.rightBridgeLayer = map.createLayer('RightBridge', tileset).setAlpha(0.35);
 
         this.blockedIcon = this.add.image(725, 350, "icons", 16).setScale(2.5);  
 
-        const layers = [this.leftBridgeLayer, this.rightBridgeLayer, this.groundLayer, this.wallsLayer, this.columnLayer];
+        const layers = [this.leftBridgeLayer, this.rightBridgeLayer, this.groundLayer, this.wallsLayer, this.emptyLayer];
         layers.forEach(layer =>{
             layer.setScale(2);
             layer.setPosition(0, 110);
@@ -208,44 +210,63 @@ export default class RoomScene extends Phaser.Scene {
         this.wallsLayer.setCollisionByExclusion([-1]);
         this.leftBridgeLayer.setCollisionByExclusion([-1]);
         this.rightBridgeLayer.setCollisionByExclusion([-1]);
-        this.columnLayer.setCollisionByExclusion([-1]);
+        this.emptyLayer.setCollisionByExclusion([-1]);
+        return option;
     }
 
-    createEnemies(){
+    createEnemies(numLevelMap){
         //ultma sala de un nivel con jefe
         if (BOSS_LEVELS.includes(this.levelId) && this.roomNum === this.levelId){
             this.createBoss();
             return;
         }
 
-
+        let xMax = 620;
+        let xMin = 400;
+        let yMax = 500;
+        let yMin = 200;
+        if(numLevelMap == 1){
+            yMin = 400;
+        }
+        else if (numLevelMap == 2){
+            yMin = 320;
+            yMax = 360;
+        }
+        else if(numLevelMap == 3){
+            yMin = 400;
+            xMin = 500;
+        }
+        else{
+            xMin = 250;
+            yMax = 250;
+        }
         let option = Phaser.Math.RND.between(1, 4);
         if (option == 1){
-            this.enemy = new MeleeEnemy(this, Phaser.Math.RND.between(400, 620),Phaser.Math.RND.between(200, 500)).setScale(2).play("aggressor_idle");
+            this.enemy = new MeleeEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("aggressor_idle");
             this.enemies.add(this.enemy);
-            this.enemy = new StaticEnemy(this, Phaser.Math.RND.between(400, 620),Phaser.Math.RND.between(200, 500)).setScale(2).play("paranoid_idle");
+            this.enemy = new StaticEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("paranoid_idle");
             this.enemies.add(this.enemy);
-            this.enemy = new HealerEnemy(this, Phaser.Math.RND.between(400, 620),Phaser.Math.RND.between(200, 500)).setScale(2).play("martyr_idle");
+            this.enemy = new HealerEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("martyr_idle");
             this.enemies.add(this.enemy);
         }
         else if (option == 2){
-            this.enemy = new Enemy(this, Phaser.Math.RND.between(400, 620),Phaser.Math.RND.between(200, 500)).setScale(2).play("aggressor_idle");
+            this.enemy = new Enemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("aggressor_idle");
             this.enemies.add(this.enemy);
-            this.enemy = new MeleeEnemy(this, Phaser.Math.RND.between(400, 620),Phaser.Math.RND.between(200, 500)).setScale(2).play("aggressor_idle");
+            this.enemy = new Enemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("aggressor_idle");
             this.enemies.add(this.enemy);
         }
         else if (option == 3){
-            this.enemy = new HealerEnemy(this, Phaser.Math.RND.between(400, 620),Phaser.Math.RND.between(200, 500)).setScale(2).play("martyr_idle");
+            this.enemy = new HealerEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("martyr_idle");
             this.enemies.add(this.enemy);
-            this.enemy = new Enemy(this, Phaser.Math.RND.between(400, 620),Phaser.Math.RND.between(200, 500)).setScale(2).play("aggressor_idle");
+            this.enemy = new Enemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("aggressor_idle");
             this.enemies.add(this.enemy);
         }
-        else{
-            this.enemy = new StaticEnemy(this, Phaser.Math.RND.between(400, 620),Phaser.Math.RND.between(200, 500)).setScale(2).play("paranoid_idle");
+        else {
+            this.enemy = new StaticEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("paranoid_idle");
             this.enemies.add(this.enemy);
-            this.enemy = new MeleeEnemy(this, Phaser.Math.RND.between(400, 620),Phaser.Math.RND.between(200, 500)).setScale(2).play("aggressor_idle");
+            this.enemy = new HealerEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("martyr_idle");
             this.enemies.add(this.enemy);
-            this.enemy = new MeleeEnemy(this, Phaser.Math.RND.between(400, 620),Phaser.Math.RND.between(200, 500)).setScale(2).play("aggressor_idle");
+            this.enemy = new MeleeEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("aggressor_idle");
             this.enemies.add(this.enemy);
         }
 
@@ -270,7 +291,7 @@ export default class RoomScene extends Phaser.Scene {
             let y = Phaser.Math.Between(200, 500);
 
             let onFloor = this.groundLayer.getTileAtWorldXY(x, y) !== null;
-            let blocked = this.wallsLayer.getTileAtWorldXY(x, y) !== null || this.columnLayer.getTileAtWorldXY(x, y) !== null;
+            let blocked = this.wallsLayer.getTileAtWorldXY(x, y) !== null || this.emptyLayer.getTileAtWorldXY(x, y) !== null;
             let nearPlayer = Phaser.Math.Distance.Between(x, y, this.player.x, this.player.y) < 80;
 
             if (onFloor && !blocked && !nearPlayer) return { x: x, y: y };
@@ -340,9 +361,8 @@ export default class RoomScene extends Phaser.Scene {
         this.roomNum += 1;
         this.cleared = true;
         this.rightBridgeLayer.setAlpha(1);
-        this.rightBridgeCol.destroy();
-        //this.rightBridge.forEach(piece => piece.setAlpha(1));
-        //this.rightBridge[0].setFillStyle(0xd9b38c);   // color más claro
+        this.rightBridgeLayer.setCollisionByExclusion([-1], false);
+        this.rightBridgeCol.active = false;
         this.blockedIcon.destroy();
     }
 
