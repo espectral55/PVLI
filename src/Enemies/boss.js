@@ -1,5 +1,6 @@
 import Enemy from "./enemy.js";
 import { shake } from "../vfx.js";
+import { playSfx } from "../audio.js";
 
 //vida y tamaño
 const BOSS_LIFE = 40;

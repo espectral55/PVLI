@@ -35,7 +35,7 @@ export default class ResultScene extends Phaser.Scene {
 
         //musica
         playMusic(this, "musicCalm");
-        playSfx(this, win ? "win" : "lose");   // usa tu variable de victoria
+        playSfx(this, this.win ? "win" : "lose");   // usa tu variable de victoria
 
         // Título distinto si gana o pierde 
         let title = this.win ? "MENTE COMPLETADA" : "TU AURA SE HA ROTO";

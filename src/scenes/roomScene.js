@@ -24,7 +24,7 @@ const CANDIES_MAX = 3;
 const CANDY_DROP_CHANCE = 0.35;
 
 //jefe
-const BOSS_LEVELS = [5, 6]; //niveles que tienen boss en ultima sla
+const BOSS_LEVELS = [1,2,3,4,5, 6,7,8,9,10]; //niveles que tienen boss en ultima sla
 const BOSS_CANDIES = 8; //caramelos que suelta al moirir
 
 // Sala dentro de la mente de una persona 
@@ -112,7 +112,7 @@ export default class RoomScene extends Phaser.Scene {
         // ESC pausa, se congela la sala y se abre el menú de pausa encima
         this.input.keyboard.on("keydown-ESC", () => {
             this.scene.pause();
-            this.scene.launch("pause");
+            this.scene.launch("pause", {from:"room"});
         });
 
         this.input.on("pointerdown", (pointer)=>{
@@ -559,6 +559,8 @@ export default class RoomScene extends Phaser.Scene {
 
         // altura del puente hardcodeada por ahora oofff
         if (this.cleared && this.player.x > 700 && Math.abs(this.player.y - 350) < 32) {
+            // si cruzas con el aura puesta, se apaga antes para devolver la vida real
+            if (this.auraActive) this.endAura();
             if (this.roomNum == this.levelId + 1){
                 this.scene.start("bonus", { levelId: this.levelId, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected, levelTime: this.levelTime });
             }

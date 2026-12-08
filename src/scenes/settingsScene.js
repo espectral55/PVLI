@@ -95,7 +95,7 @@ if(this.from) this.scene.bringToTop();
             value = Phaser.Math.Clamp(Math.round(value * 10) / 10, 0 ,1); //redondeando
             setSettings(this.registry, key, value);
             redraw();
-             if (key === "music") applyMusicVolume(this);
+             if (key === "music") applayMusicVolume(this);
     else playSfx(this, "shoot");
         };
 
