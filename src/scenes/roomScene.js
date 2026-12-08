@@ -200,16 +200,8 @@ export default class RoomScene extends Phaser.Scene {
     }
 
     createMap(){
-<<<<<<< Updated upstream
-        let option = Phaser.Math.RND.between(0, 5);
-        if (this.specialLevel){
-            option = 6;
-        }
-        else if (BOSS_LEVELS.includes(this.levelId) && this.roomNum === this.levelId){
-=======
         let option = Phaser.Math.RND.between(0, 4);
         if (this.isBossRoom){
->>>>>>> Stashed changes
             option = 0;
         }
         const map = this.make.tilemap({key: 'nivel' + option});
