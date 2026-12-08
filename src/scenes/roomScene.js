@@ -7,6 +7,7 @@ import HealerEnemy from "../Enemies/healerEnemy.js";
 import Boss from "../Enemies/boss.js";
 import Candy, {CANDY_TYPES, getCandies, randomCandyType} from "../candy.js";
 import { burst, ring, deathExplosion, screenFlash , shake} from "../vfx.js";
+import { playMusic, playSfx, setMusicRate } from "../audio.js";
 
 //valores para e aura
 const AURA_SLOW = 0.3; //todo va al 30% de velocidad
@@ -38,6 +39,7 @@ export default class RoomScene extends Phaser.Scene {
         this.levelId = data.levelId || 1;
         this.cleared = false;
         this.roomNum = data.roomNum || 1;
+        this.isBossRoom = BOSS_LEVELS.includes(this.levelId) && this.roomNum === this.levelId;   // true en la ultima sala de un nivel con jefe
         this.playerLife = data.playerLife || 5;
 
         //estadisticas
@@ -66,6 +68,9 @@ export default class RoomScene extends Phaser.Scene {
         this.auraDrain = this.powerUps.hasUpgrade("aura") ? AURA_DRAIN_UPGRADED : AURA_DRAIN;
 
         this.createBackground();
+        //musca
+        playMusic(this, this.isBossRoom? "musicBoss" : "musicBattle");
+
         let numLevelMap = this.createMap();
 
         // Jugador con el aura alrededor
@@ -76,7 +81,10 @@ export default class RoomScene extends Phaser.Scene {
         this.candies = this.add.group();
         this.createCandies();  
           this.physics.add.overlap(this.player, this.candies, (player, candy) => {
-            if (!candy.collected) this.candiesCollected += candy.value; //solo la primera vez que se toca
+            if (!candy.collected) {
+                this.candiesCollected += candy.value; //solo la primera vez que se toca
+                playSfx(this, "candy",{varied:true});
+            }
             candy.collect();
         });
 
@@ -178,11 +186,13 @@ export default class RoomScene extends Phaser.Scene {
             enemy.takeDamage(damage);
             if (enemy.life <= 0) {
                 this.enemiesKilled++;
+                playSfx(this, "enemyDie");
                 deathExplosion(this, enemy.x, enemy.y, enemy.isBoss);
                 if (enemy.isBoss) this.dropBossReward(enemy.x, enemy.y);
                 else this.dropCandy(enemy.x, enemy.y);
             } else {
                 //chispitas
+                playSfx(this, "hit", {varied:true});
                 burst(this,bullet.x, bullet.y, { color: 0xff9ad5, count: 4, speed: 80, lifespan: 220, scale: 0.6 }); 
             }
         }
@@ -190,11 +200,16 @@ export default class RoomScene extends Phaser.Scene {
     }
 
     createMap(){
+<<<<<<< Updated upstream
         let option = Phaser.Math.RND.between(0, 5);
         if (this.specialLevel){
             option = 6;
         }
         else if (BOSS_LEVELS.includes(this.levelId) && this.roomNum === this.levelId){
+=======
+        let option = Phaser.Math.RND.between(0, 4);
+        if (this.isBossRoom){
+>>>>>>> Stashed changes
             option = 0;
         }
         const map = this.make.tilemap({key: 'nivel' + option});
@@ -223,7 +238,7 @@ export default class RoomScene extends Phaser.Scene {
 
     createEnemies(numLevelMap){
         //ultma sala de un nivel con jefe
-        if (BOSS_LEVELS.includes(this.levelId) && this.roomNum === this.levelId){
+        if (this.isBossRoom){
             this.createBoss();
             return;
         }
@@ -372,6 +387,7 @@ export default class RoomScene extends Phaser.Scene {
 
         ring(this, boss.x, boss.y, 0xff5a7a, 150, 600);
         shake(this, 300, 0.006);
+        playSfx(this, "bossStart");
     }
 
     // Estrellas  flotando en el fondo
@@ -389,6 +405,7 @@ export default class RoomScene extends Phaser.Scene {
     }
 
     unlockBridge() {
+        playSfx(this, "unlock");
         this.roomNum += 1;
         this.cleared = true;
         this.rightBridgeLayer.setAlpha(1);
@@ -460,6 +477,7 @@ export default class RoomScene extends Phaser.Scene {
         if(this.player.life >= this.player.maxLife) return;
         if(this.powerUps.useConsumable("medkit")){
             this.player.heal(MEDKIT_HEAL);
+            playSfx(this, "heal");
         }
     }
 
@@ -481,9 +499,13 @@ export default class RoomScene extends Phaser.Scene {
         //onda azul
         ring(this, this.player.x, this.player.y, 0x7fd6ff, 140, 500);
         screenFlash(this, 0x7fd6ff, 0.15, 300);
+        playSfx(this, "auraOn");
+        setMusicRate(0.7);   // la musica va mas lenta y grave, como el tiempo
     }
 
     endAura(){
+        playSfx(this, "auraOff");
+        setMusicRate(1);
         this.auraActive = false;
         this.setSlowFactor(1);
         this.player.life = this.playerLifeBefore;
