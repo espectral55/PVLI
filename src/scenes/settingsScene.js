@@ -1,6 +1,7 @@
 // Ajustes
-import { getSettings, setSettings, playBeep } from "../settings.js";
+import { getSettings, setSettings } from "../settings.js";
 import {shake, screenFlash} from "../vfx.js";
+import { playSfx, applayMusicVolume } from "../audio.js";
 
 //columnas panel
 const LABEL_X = 150;
@@ -43,8 +44,8 @@ if(this.from) this.scene.bringToTop();
         this.add.nineslice(400, 290, "buttons", 0, 187, 140, 5, 5, 5, 5).setScale(3);
         this.add.text(400, 118, "AJUSTES", { font: "bold 32px monospace", fill: "#f3e9e4" }).setOrigin(0.5);
 
-        this.createVolumenRow("Música", "music" , 175, COLOR_MUSIC, 440);
-        this.createVolumenRow("Efectos", "effects", 230, COLOR_EFFECTS, 660);
+        this.createVolumenRow("Música", "music" , 175, COLOR_MUSIC);
+        this.createVolumenRow("Efectos", "effects", 230, COLOR_EFFECTS);
 
         this.createToggleRow("Temblor de pantalla", 285, () => this.settings.shake, () => {
             setSettings(this.registry, "shake" , !this.settings.shake);
@@ -69,7 +70,7 @@ if(this.from) this.scene.bringToTop();
         this.createButton(400, 465, "Volver", () => this.goBack());
     }
 
-    createVolumenRow(label, key, y, color, beepFrequency){
+    createVolumenRow(label, key, y, color){
         this.add.text(LABEL_X, y, label, STYLE).setOrigin(0,0.5);
         let valueText = this.add.text(VALUE_X, y, "", STYLE).setOrigin(0, 0.5);
         
@@ -94,7 +95,8 @@ if(this.from) this.scene.bringToTop();
             value = Phaser.Math.Clamp(Math.round(value * 10) / 10, 0 ,1); //redondeando
             setSettings(this.registry, key, value);
             redraw();
-            playBeep(this, value, beepFrequency); //para que se oiga al volumen puesto
+             if (key === "music") applyMusicVolume(this);
+    else playSfx(this, "shoot");
         };
 
         //botones mas y menos
@@ -127,6 +129,7 @@ if(this.from) this.scene.bringToTop();
 
         track.setInteractive({useHandCursor: true});
         track.on("pointerup", () => {
+            playSfx(this, "click");
             onClick();
             if(!refreshLater)refresh();
         });
@@ -152,6 +155,9 @@ if(this.from) this.scene.bringToTop();
         bg.setInteractive();
         bg.on("pointerover", () => bg.setTint(0xffc9e8));
         bg.on("pointerout", () => bg.clearTint());
-        bg.on("pointerup", onClick);
+        bg.on("pointerup", () => {
+            playSfx(this, "click");
+            onClick();
+        });
     }
 }

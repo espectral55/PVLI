@@ -1,5 +1,6 @@
 
 import { saveGame } from "../saveGame.js";
+import { playSfx } from "../audio.js";
 
 
 const HINT_DEFAULT = "Lo no guardado se pierde al salir";
@@ -86,6 +87,9 @@ export default class PauseScene extends Phaser.Scene {
         bg.setInteractive();
         bg.on("pointerover", () => bg.setTint(0xffc9e8));
         bg.on("pointerout", () => bg.clearTint());
-        bg.on("pointerup", onClick);
+        bg.on("pointerup", ()=> {
+            playSfx(this, "click");
+            onClick();
+        });
     }
 }

@@ -1,5 +1,6 @@
 // Pantalla de inicio
 import { hasSave, loadGame, newGame } from "../saveGame.js";
+import { playMusic, playSfx } from "../audio.js";
 
 export default class TitleScene extends Phaser.Scene{
     constructor() {
@@ -24,18 +25,31 @@ export default class TitleScene extends Phaser.Scene{
         // Protagonista 
         //this.add.sprite(620, 330, "player", 1).setScale(6).play("player_down");
 
+
+        //musica
+        playMusic(this,"musicCalm");
+
        // Botones. continuar solo funciona si hay partida guardada
         this.createButton(190, 230, "Continuar", () => {
+            playSfx(this, "click");
             loadGame(this.registry);
             this.scene.start("loading", { next: "house", text: "Recuperando tus recuerdos" });
         }, !hasSave());
         this.createButton(190, 290, "Nueva partida", () => {
+            playSfx(this, "click");
             newGame(this.registry);
             this.scene.start("loading", { next: "house", text: "Despertando" });
         });
         // {} para que los ajustes sepan que vienen del título 
-        this.createButton(190, 350, "Ajustes", () => this.scene.start("settings", {}));
-        this.createButton(190, 410, "Créditos", () => this.scene.start("credits"));
+        this.createButton(190, 350, "Ajustes", () => {
+            playSfx(this, "click");
+            this.scene.start("settings", {});
+        });
+        
+        this.createButton(190, 410, "Créditos", () => {
+            playSfx(this, "click");
+            this.scene.start("credits");
+        });
     }
    
     // Botón

@@ -88,6 +88,7 @@ export default class Boss extends Enemy {
         this.pauseTimer = PHASE_CHANGE_PAUSE;
         this.setVelocity(0,0);
         shake(this.scene, 250, 0.008);
+        playSfx(this.scene, "phase2");
     }
 
     preUpdate(t, dt){

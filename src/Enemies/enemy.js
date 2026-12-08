@@ -1,5 +1,6 @@
 import Bullet from "../bullet.js";
 import { flashSprite } from "../vfx.js";
+import {playSfx} from "../audio.js";
 
 //patron balas
 const BULLET_SPEED = 200;
@@ -91,6 +92,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         for (let i = 0; i < count; i++){
             this.shootAngle(start + i * step);
         }
+        playSfx(this.scene, "enemyShoot", { varied: true });
     }
 
     //anillo
@@ -99,6 +101,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         for (let i = 0; i < count; i ++){
             this.shootAngle(i* step);
         }
+        playSfx(this.scene, "enemyShoot", { varied: true });
     }
 
     move(targetX, targetY, speed = 100){

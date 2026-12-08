@@ -1,6 +1,7 @@
 import shopItems from "../shopItems.js";
 import {getCandies, spendCandies} from "../candy.js";
 import { STICKER_COUNT, countStickers, getBuyableStickers, unlockRandomSticker } from "../stickers.js";
+import { playSfx } from "../audio.js";
 
 // Tienda del parque:
 // Solo colocado los botones de comprar todavía no hacen nada
@@ -31,8 +32,10 @@ export default class ShopScene extends Phaser.Scene {
 
         let close = this.add.image(490, 60, "icons", 16).setScale(3);
         close.setInteractive();
-        close.on("pointerup", () => this.scene.start("park"));
-
+        close.on("pointerup", () => {
+        playSfx(this, "click");
+        this.scene.start("park");
+        });
         //mensaje de avisp, comprado
         this.message = this.add.text(245, 570, "", { font: "bold 16px monospace", fill: "#3a2a33" }).setOrigin(0.5);
 
@@ -123,15 +126,19 @@ export default class ShopScene extends Phaser.Scene {
 
     buy(item){
         if(this.isSoldOut(item)){
+             playSfx(this, "deny");
             this.showMessage("Ya lo tienes", "#8a6f7c");
             return;
         }
 
         //resta caramelos y devuelve false si no hay sufcicientes
         if(!spendCandies(this.registry, item.price)){
+             playSfx(this, "deny");
             this.showMessage("No tienes caramelos suficientes", "#c2185b");
             return;
         }
+
+        playSfx(this, "buy"); 
 
         if(item.sticker){
             let id = unlockRandomSticker(this.registry);

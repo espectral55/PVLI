@@ -1,5 +1,6 @@
 import Bullet from "./bullet.js";
 import {ring, screenFlash, shake} from "./vfx.js";
+import { playSfx } from "./audio.js";
 
 const SPEED = 150; // para las anims
 
@@ -47,6 +48,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
        if(!this.scene.playerBullets) return;
        if (this.fireCooldown > 0) return;
 
+       playSfx(this.scene, "shoot", { varied: true });
        let hasShotgun = this.powerUps.hasUpgrade("shotgun");
        this.fireCooldown = hasShotgun ? SHOTGUN_COOLDOWN : FIRE_COOLDOWN;
        let offsets = hasShotgun ? SHOTGUN_ANGLES : [0];
@@ -62,9 +64,10 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
 
     takeDamage(amount = 1){
         if (this.invulnerableTime > 0) return;
-
+       
         //escudo
         if (this.powerUps.useConsumable("shield")){
+            playSfx(this.scene, "shield");
             this.invulnerableTime = INVULNERABLE_TIME;
             ring(this.scene, this.x, this.y,0x7fd6ff, 40, 300);   // aro azul, el escudo ha parado el golpe
             return;
@@ -79,6 +82,8 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
         // temblor de pantalla y destello rojo para notar el golpe
         shake(this.scene, 150, 0.005);
         screenFlash(this.scene, 0xff3355, 0.12, 180);
+
+        playSfx(this.scene, "hurt");
         
         if (this.life < 0){
             this.life = 0;

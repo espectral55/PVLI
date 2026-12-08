@@ -1,4 +1,5 @@
 import Player from "../player.js";
+import { playMusic } from "../audio.js";
 
 // Casa del protagonista 
 // Al hacer click en la puerta se sale al parque.
@@ -27,7 +28,8 @@ export default class HouseScene extends Phaser.Scene {
             this.scene.start('park');
         });
 
-
+        //musica
+        playMusic(this, "musicCalm");
 
         this.add.text(160, 544, "CASA", { font: "bold 18px monospace", fill: "#b8a9a3" });
 

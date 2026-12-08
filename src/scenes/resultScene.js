@@ -1,3 +1,6 @@
+import { playMusic, playSfx } from "../audio.js";
+
+
 // Final de una incursión
 // Game Over -aura rota ç
 //  mente completada -ecuerdo esencial
@@ -29,6 +32,10 @@ export default class ResultScene extends Phaser.Scene {
     create() {
         this.cameras.main.setBackgroundColor(this.win ? "#1b1626" : "#1a0f14");
         this.add.nineslice(400, 300, "buttons", 0, 173, 157, 5, 5, 5, 5).setScale(3);
+
+        //musica
+        playMusic(this, "musicCalm");
+        playSfx(this, win ? "win" : "lose");   // usa tu variable de victoria
 
         // Título distinto si gana o pierde 
         let title = this.win ? "MENTE COMPLETADA" : "TU AURA SE HA ROTO";
@@ -72,6 +79,9 @@ export default class ResultScene extends Phaser.Scene {
         bg.on("pointerover", () => bg.setTint(0xffc9e8));
         bg.on("pointerout", () => bg.clearTint());
         // Al reintentar se vuelve a pasar el nivel para que la sala sepa cuál es
-        bg.on("pointerup", () => this.scene.start(sceneKey, { levelId: this.levelId }));
+        bg.on("pointerup", () => {
+            playSfx(this, "click");
+            this.scene.start(sceneKey, { levelId: this.levelId });
+    });
     }
 }

@@ -2,6 +2,7 @@ import Player from "../player.js";
 import Chan from "../chan.js";
 import StickerMenu from "../stickerMenu.js";
 import { getCandies } from "../candy.js";
+import { playMusic } from "../audio.js";
 
 // Parque 
 export default class ParkScene extends Phaser.Scene {
@@ -43,6 +44,9 @@ export default class ParkScene extends Phaser.Scene {
         
         this.createPeople();
         this.createShop();
+
+        //musica
+        playMusic(this, "musicCalm");
 
         // Arco para volver a casa
         let houseBg = this.add.nineslice(705, 550, "buttons", 0, 50, 20, 5, 5, 5, 5).setScale(3);
