@@ -75,6 +75,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     shootAngle(angle){
         if(!this.scene.enemyBullets) return;
         const bullet = new Bullet(this.scene, this.x, this.y);
+        bullet.setTint(0xff0000);
         this.scene.enemyBullets.add(bullet); //la metes en el grupo primero xq add pone la velocidad a 0
         bullet.setAngle(angle);
         this.scene.physics.velocityFromAngle(angle, BULLET_SPEED * this.getSlow(), bullet.body.velocity);
@@ -114,7 +115,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
             let playerX = this.scene.player.x;
             let playerY = this.scene.player.y;
             let distance = Phaser.Math.Distance.Between(this.x, this.y, playerX, playerY);
-            if (this.canMove && distance > 250 && distance < 600){
+            if (this.canMove && distance > 375 && distance < 600){
                 this.isMoving = true;
                 this.move(playerX, playerY);
             }

@@ -58,6 +58,10 @@ preload(){
         this.load.tilemapTiledJSON('nivel2', 'assets/Maps/nivel2.json')
         this.load.tilemapTiledJSON('nivel3', 'assets/Maps/nivel3.json')
         this.load.tilemapTiledJSON('nivel4', 'assets/Maps/nivel4.json')
+        this.load.tilemapTiledJSON('nivel5', 'assets/Maps/nivel5.json')
+        this.load.tilemapTiledJSON('nivel6', 'assets/Maps/nivel6.json')
+
+
 
 
         this.load.tilemapTiledJSON('casa', 'assets/Maps/casa.json')

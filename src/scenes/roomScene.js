@@ -44,6 +44,7 @@ export default class RoomScene extends Phaser.Scene {
         this.enemiesKilled = data.enemiesKilled || 0;
         this.candiesCollected = data.candiesCollected || 0;
         this.levelTime = data.levelTime || 0;   // ms acumulados en el nivel
+        this.specialLevel = data.specialLevel || false;
     }
 
 
@@ -189,8 +190,11 @@ export default class RoomScene extends Phaser.Scene {
     }
 
     createMap(){
-        let option = Phaser.Math.RND.between(0, 4);
-        if (BOSS_LEVELS.includes(this.levelId) && this.roomNum === this.levelId){
+        let option = Phaser.Math.RND.between(0, 5);
+        if (this.specialLevel){
+            option = 6;
+        }
+        else if (BOSS_LEVELS.includes(this.levelId) && this.roomNum === this.levelId){
             option = 0;
         }
         const map = this.make.tilemap({key: 'nivel' + option});
@@ -244,6 +248,7 @@ export default class RoomScene extends Phaser.Scene {
             yMax = 250;
         }
         let option = Phaser.Math.RND.between(1, 4);
+        if (this.specialLevel) option = Phaser.Math.RND.between(5, 6);
         if (option == 1){
             this.enemy = new MeleeEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("aggressor_idle");
             this.enemies.add(this.enemy);
@@ -264,7 +269,7 @@ export default class RoomScene extends Phaser.Scene {
             this.enemy = new Enemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("aggressor_idle");
             this.enemies.add(this.enemy);
         }
-        else {
+        else if (option == 4){
             this.enemy = new StaticEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("paranoid_idle");
             this.enemies.add(this.enemy);
             this.enemy = new HealerEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("martyr_idle");
@@ -272,13 +277,36 @@ export default class RoomScene extends Phaser.Scene {
             this.enemy = new MeleeEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("aggressor_idle");
             this.enemies.add(this.enemy);
         }
-
-        
+        else if (option == 5){
+            this.enemy = new MeleeEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("aggressor_idle");
+            this.enemies.add(this.enemy);
+            this.enemy = new MeleeEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("aggressor_idle");
+            this.enemies.add(this.enemy);
+            this.enemy = new StaticEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("paranoid_idle");
+            this.enemies.add(this.enemy);
+            this.enemy = new HealerEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("martyr_idle");
+            this.enemies.add(this.enemy);
+            this.enemy = new HealerEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("martyr_idle");
+            this.enemies.add(this.enemy);
+        }
+        else if (option == 6){
+            this.enemy = new MeleeEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("aggressor_idle");
+            this.enemies.add(this.enemy);
+            this.enemy = new MeleeEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("aggressor_idle");
+            this.enemies.add(this.enemy);
+            this.enemy = new StaticEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("paranoid_idle");
+            this.enemies.add(this.enemy);
+            this.enemy = new HealerEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("martyr_idle");
+            this.enemies.add(this.enemy);
+            this.enemy = new StaticEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("paranoid_idle");
+            this.enemies.add(this.enemy);
+        }
     }
 
     //caramelos
     createCandies(){
         let count = Phaser.Math.Between(CANDIES_MIN, CANDIES_MAX);
+        if (this.specialLevel) count = 7;
         for (let i = 0; i < count; i++){
             let pos = this.randomFloorPosition();
             if (pos){
@@ -525,6 +553,11 @@ export default class RoomScene extends Phaser.Scene {
             }
             return;
         }
+
+        if (this.cleared && this.player.y < 130 && this.player.x > 500 && this.player.x < 575) {
+            this.scene.start("room", { levelId: this.levelId, roomNum: this.roomNum, playerLife: this.player.life, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected, levelTime: this.levelTime, specialLevel: true });
+        }
+
 
         // El aura sigue al jugador
         this.aura.x = this.player.x;
