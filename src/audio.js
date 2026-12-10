@@ -1,4 +1,4 @@
-import { getVolume } from "./settings.js";
+import { getSettings } from "./settings.js";
 
 //codigo para hacer musica 
 
@@ -476,7 +476,7 @@ let lastPlayed ={};
 export function playSfx(scene, key, options={}){
     if(!scene.cache.audio.exists(key)) return;
 
-    let volume = getVolume(scene.registry, "effects");
+    let volume = getSettings(scene).effects;
 
     if(volume <= 0) return;
 
@@ -499,7 +499,7 @@ let currentMusic = null;
 
 //volumen real de la musica, el ajuste por musiclevel
 function musicVolume(scene){
-    return getVolume(scene.registry, "music") * MUSIC_LEVEL;
+    return getSettings(scene).music * MUSIC_LEVEL;
 }
 
 //pone cancion en bucle

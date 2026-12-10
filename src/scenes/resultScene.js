@@ -1,6 +1,7 @@
 import { playMusic, playSfx } from "../audio.js";
+import { getProgress } from "../progress.js";
 
-
+const SECONDS_PER_ROOM = 15; // para la 3a estrella
 // Final de una incursión
 // Game Over -aura rota ç
 //  mente completada -ecuerdo esencial
@@ -19,14 +20,19 @@ export default class ResultScene extends Phaser.Scene {
         this.candiesCollected = data.candiesCollected || 0;
         this.levelTime = data.levelTime || 0;   // <- nueva
 
-        // guardamos el nivel completado en el registro para que el parque lo sepa. el resgistry es como un almacén global que comparten las escenas
+        this.candiesMissed = data.candiesMissed || 0;
+        this.totalRooms = data.totalRooms || 1;
+
+        this.stars = 0;
+        // guardamos el nivel completado
         if (this.win) {
-            let done = this.registry.get("completedLevels") || [];
-            if (!done.includes(this.levelId)) {
-                done.push(this.levelId);
-                this.registry.set("completedLevels", done);
-            }   
+            getProgress(this).completeLevel(this.levelId);
+            this.stars = this.calculateStars();
+            getProgress(this).setStars(this.levelId, this.stars);
         }
+
+        
+        
     }
 
     create() {
@@ -66,6 +72,8 @@ export default class ResultScene extends Phaser.Scene {
         let timeText = String(Math.floor(totalSec / 60)).padStart(2, "0") + ":" + String(totalSec % 60).padStart(2, "0");
         this.add.text(275, 394, "Tiempo: " + timeText, { font: "bold 16px monospace", fill: "#f3e9e4" }).setOrigin(0, 0.5);
 
+        this.showStars(400, 300);
+
         this.createButton(400, 445, "Volver al parque", "park");
         if (!this.win) {
             this.createButton(400, 503, "Reintentar", "room");
@@ -83,5 +91,25 @@ export default class ResultScene extends Phaser.Scene {
             playSfx(this, "click");
             this.scene.start(sceneKey, { levelId: this.levelId });
     });
+    }
+
+    calculateStars() {
+        let stars = 1;
+        if (this.candiesMissed === 0) stars++;
+        if (this.levelTime < SECONDS_PER_ROOM * 1000 * this.totalRooms) stars++;
+        return stars;
+    }
+
+    showStars(x, y) {
+        for (let i = 0; i < 3; i++) {
+            let star = this.add.image(x + (i - 1) * 70, y, "star", 0).setScale(1.2);
+            if (i < this.stars) {
+                star.setTint(0xffd23f);    
+                star.setScale(0);     
+                this.tweens.add({ targets: star, scale: 1.2, duration: 300, delay: 300 + i * 250, ease: "Back.Out" });
+            } else {
+                star.setAlpha(0.25);              
+            }
+        }
     }
 }

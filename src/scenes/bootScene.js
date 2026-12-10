@@ -1,8 +1,10 @@
 import PowerUps from "../powerUps.js";
 import { createCandyTextures } from "../candy.js";
 import { createSparkTexture, createGlowTexture } from "../vfx.js";
-import { setupFullscreen } from "../settings.js";
+//import { setupFullscreen } from "../settings.js";
 import { createAudio } from "../audio.js";
+import { setupFullscreen, Settings } from "../settings.js";
+import Progress from "../progress.js";
 
 //escena que  arga todas las imagenes una vez, recorta lo q haga falta. crea las ani amciones y pasa al titulo
 export default class BootScene extends Phaser.Scene{
@@ -26,6 +28,7 @@ preload(){
         this.load.spritesheet("icons", "assets/Buttons/freebuttons2.png", { frameWidth: 16, frameHeight: 16 });
         this.load.spritesheet("effects", "assets/Effects.png", { frameWidth: 48, frameHeight: 48 });
         this.load.spritesheet("dungeon", "assets/LevelTileset/0x72_16x16DungeonTileset.v5.png", { frameWidth: 16, frameHeight: 16 });
+        this.load.spritesheet("star", "assets/Stars.png", { frameWidth: 64, frameHeight: 64 });
 
         // HealthBars.png se carga 2 veces porque tiene barras de 2 tamaños
         this.load.spritesheet("HealthBars", "assets/HealthBars.png", { frameWidth: 32, frameHeight: 16 });
@@ -89,6 +92,9 @@ preload(){
 }
 
 create() {
+    //primero, porque createAudio lee el volumen
+    this.registry.set("settings", new Settings());  
+    this.registry.set("progress", new Progress());
     //powerups
     this.registry.set("powerUps", new PowerUps());
     this.createFrames();

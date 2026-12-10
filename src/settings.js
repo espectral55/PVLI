@@ -10,40 +10,38 @@ const DEFAULTS = {
     flash: true //destellos 
 }
 
-export function getSettings(registry){
-    if(!registry.has("settings")){
+export class Settings extends Phaser.Events.EventEmitter {
+    #values;
+
+    constructor() {
+        super();
         let saved = {};
-        try {
-            saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-        } catch (error){
-            saved = {}; //si el navegador no deja leer usar lso defauñt
-        }
-        //lso dedault primero y encima lo guardado, si algo falta usar o defaukt
-        registry.set("settings", {...DEFAULTS, ...saved});
-    }
-     // seguro: si falta algún ajuste o trae un valor raro, vuelve el de por defecto
-    let settings = registry.get("settings");
-    for (let key in DEFAULTS) {
-        if (typeof settings[key] !== typeof DEFAULTS[key] || Number.isNaN(settings[key])) {
-            settings[key] = DEFAULTS[key];
+        try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) {}
+        this.#values = { ...DEFAULTS, ...saved };
+        for (let key in DEFAULTS) {   // la misma validación que ya teníais
+            if (typeof this.#values[key] !== typeof DEFAULTS[key] || Number.isNaN(this.#values[key])) {
+                this.#values[key] = DEFAULTS[key];
+            }
         }
     }
-    return settings;
-}
 
-//cambia ajuste y guarda en navegador
-export function setSettings(registry, key, value){
-    let settings = getSettings(registry);
-    settings[key] = value;
-    try{
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-    }catch (error){
-        //no se guarda,el ajuste vale mientras no se recargue la pagina
+    get music()   { return this.#values.music; }
+    get effects() { return this.#values.effects; }
+    get shake()   { return this.#values.shake; }
+    get flash()   { return this.#values.flash; }
+
+    set(key, value) {
+        if (!(key in DEFAULTS)) return;  
+        this.#values[key] = value;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.#values)); } catch (e) {}
+        this.emit("changed", key, value);
     }
+
+    toggle(key) { this.set(key, !this.#values[key]); }
 }
 
-export function getVolume(registry, kind){
-    return getSettings(registry)[kind];
+export function getSettings(scene) {
+    return scene.registry.get("settings");
 }
 
 //pitido cortito para comprobar volumen

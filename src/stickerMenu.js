@@ -1,4 +1,5 @@
-import { STICKER_COUNT, STICKER_POS, getStickers, countStickers, unlockNextSticker } from "./stickers.js";
+import { STICKER_COUNT, STICKER_POS } from "./stickers.js";
+import { getProgress } from "./progress.js";
 const SCALE = 800 / 2160;  
 
 export default class StickerMenu {
@@ -12,9 +13,6 @@ export default class StickerMenu {
         let zone = scene.add.zone(buttonX, buttonY, 150, 45).setInteractive({ useHandCursor: true});
         zone.on ("pointerup", () => this.open());
 
-        scene.input.keyboard.on("keydown-A", (e) => {
-            if (this.isOpen && !e.repeat) this.unlockNext();
-        });
         scene.input.keyboard.on("keydown-ESC", () => this.close());
     }
 
@@ -70,11 +68,11 @@ export default class StickerMenu {
 
     // mostrar cada sticker según el estado
     refresh(newId) {
-        let unlocked = getStickers(this.scene.registry);
+        let progress = getProgress(this.scene);
         for (let i = 0; i < STICKER_COUNT; i++) {
-            this.stickerImgs[i].setVisible(unlocked[i]);
+            this.stickerImgs[i].setVisible(progress.hasSticker(i + 1));
         }
-        this.countText.setText("STICKERS " + countStickers(this.scene.registry) + "/" + STICKER_COUNT);
+        this.countText.setText("STICKERS " + progress.stickerCount + "/" + STICKER_COUNT);
 
         if (newId > 0) {
             let img = this.stickerImgs[newId - 1];
@@ -83,8 +81,8 @@ export default class StickerMenu {
         }
     }
 
-    unlockNext() {
-        let id = unlockNextSticker(this.scene.registry);
+    /*unlockNext() {
+        let id = getProgress(this.scene).unlockNextSticker();
         if (id > 0) this.refresh(id);
-    }
+    } */
 }

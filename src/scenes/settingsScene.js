@@ -1,5 +1,5 @@
 // Ajustes
-import { getSettings, setSettings } from "../settings.js";
+import { getSettings } from "../settings.js";
 import {shake, screenFlash} from "../vfx.js";
 import { playSfx, applayMusicVolume } from "../audio.js";
 
@@ -33,12 +33,13 @@ export default class SettingsScene extends Phaser.Scene {
         this.from = data.from || null;
     }
 
-    create() {
+    create() { 
+        this.settings = getSettings(this);
 
-if(this.from) this.scene.bringToTop();
+        if(this.from) this.scene.bringToTop();
 
         this.cameras.main.setBackgroundColor("#14111a");
-        this.settings = getSettings(this.registry);
+        //this.settings = getSettings(this.registry);
         //console.log(this.settings);
         // Panel 
         this.add.nineslice(400, 290, "buttons", 0, 187, 140, 5, 5, 5, 5).setScale(3);
@@ -48,11 +49,11 @@ if(this.from) this.scene.bringToTop();
         this.createVolumenRow("Efectos", "effects", 230, COLOR_EFFECTS);
 
         this.createToggleRow("Temblor de pantalla", 285, () => this.settings.shake, () => {
-            setSettings(this.registry, "shake" , !this.settings.shake);
-            shake(this, 200, 0.006); //se ve al momento si se acaba de activar
+            this.settings.toggle("shake");
+            shake(this, 200, 0.006);
         });
-        this.createToggleRow("Destellos", 340, ()  => this.settings.flash, () => {
-            setSettings(this.registry, "flash" , !this.settings.flash);
+        this.createToggleRow("Destellos", 340, () => this.settings.flash, () => {
+            this.settings.toggle("flash");
             screenFlash(this, 0xffffff, 0.15, 250);
         });
 
@@ -93,7 +94,7 @@ if(this.from) this.scene.bringToTop();
 
         let setVolume = (value) => {
             value = Phaser.Math.Clamp(Math.round(value * 10) / 10, 0 ,1); //redondeando
-            setSettings(this.registry, key, value);
+            this.settings.set(key, value);
             redraw();
              if (key === "music") applayMusicVolume(this);
     else playSfx(this, "shoot");

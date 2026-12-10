@@ -14,7 +14,7 @@ export const STICKER_POS = [
     [1076, 555]   // 10 
 ]
 
-// el estado de desbloqueo de sticker se guarda en el registry este global
+/*// el estado de desbloqueo de sticker se guarda en el registry este global
 export function getStickers(registry) {
     // busca si hay algo guardado con ese nombre clave
     if (!registry.has("stickers")) {
@@ -64,4 +64,4 @@ export function unlockRandomSticker(registry){
     let id = Phaser.Utils.Array.GetRandom(buyable);
     unlockSticker(registry, id);
     return id;
-}
+}*/

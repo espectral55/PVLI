@@ -11,21 +11,28 @@ export default class Chan extends Phaser.GameObjects.Sprite {
         this.levelKey = "level" + levelId;
 
         let info = LEVEL_DATA[levelId - 1] || {};
-        this.title = info.title || "NIVEL " + levelId;
-        this.titleBig = info.titleBig || "";
+        this.title = info.title || "????";
         this.description = info.description || "";
 
         // distancia del popup del personaje correspondiente
         this.triggerRadius = 40;
         this.playerWasNear = false;
+        this.locked = false;
         this.setName("chan" + levelId);
 
-        // n del nivel debajo de cada persona
-        scene.add.text(x, y + 32, String(levelId), { font: "bold 11px monospace", fill: "#ffffff", backgroundColor: "#00000088", padding: { x: 3, y: 0 } }).setOrigin(0.5, 0);
+        scene.add.text(x, y + 32, this.title, { font: "bold 11px monospace", fill: "#ffffff", backgroundColor: "#00000088", padding: { x: 3, y: 0 } }).setOrigin(0.5, 0);
     }
 
     isPlayerNear(player) {
         return Phaser.Math.Distance.Between(this.x, this.y, player.x, player.y) < this.triggerRadius;
+    }
+
+    // nivel bloqeado en color negro
+    setLocked(locked) {
+        this.locked = locked;
+        if (locked) this.setTint(0x000000);
+        else this.clearTint();
+        return this;
     }
 
 

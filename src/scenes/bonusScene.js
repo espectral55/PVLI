@@ -12,7 +12,9 @@ export default class BonusScene extends Phaser.Scene {
         this.triggered = false;
         this.enemiesKilled = data.enemiesKilled || 0;
         this.candiesCollected = data.candiesCollected || 0;
-        this.levelTime = data.levelTime || 0;   // <- nueva
+        this.levelTime = data.levelTime || 0;  
+        this.candiesMissed = data.candiesMissed || 0;
+        this.totalRooms = data.totalRooms || 1;
     }
 
     create() {
@@ -87,7 +89,7 @@ export default class BonusScene extends Phaser.Scene {
         bg.on("pointerover", () => bg.setTint(0xffc9e8));
         bg.on("pointerout", () => bg.clearTint());
         bg.on("pointerup", () => {
-            this.scene.start("result", { win: true, levelId: this.levelId, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected, levelTime: this.levelTime });
+            this.scene.start("result", { win: true, levelId: this.levelId, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected, candiesMissed: this.candiesMissed, totalRooms: this.totalRooms, levelTime: this.levelTime });
         });
     }
 

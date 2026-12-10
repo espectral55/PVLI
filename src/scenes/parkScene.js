@@ -1,7 +1,7 @@
 import Player from "../player.js";
 import Chan from "../chan.js";
 import StickerMenu from "../stickerMenu.js";
-import { getCandies } from "../candy.js";
+import { getProgress } from "../progress.js";
 import { playMusic } from "../audio.js";
 
 // Parque 
@@ -128,22 +128,23 @@ export default class ParkScene extends Phaser.Scene {
             person.on("pointerup", () => this.scene.start("room"));
         }*/
 
-        let done = this.registry.get("completedLevels") || [];
+        let progress = getProgress(this);
+
+               
         this.chans = [];
         for (let i = 0; i < positions.length; i++) {
-            if (!done.includes(i+1)) {
+            if (!progress.isLevelCompleted(i + 1)) {
                 this.chans.push(new Chan(this, positions[i][0], positions[i][1], i + 1));
             }
         }
     }
 
     update() {
-        this.candyText.setText("Caramelos: " + getCandies(this.registry));
-        if (this.levelPopup || this.stickerMenu.isOpen || !this.player) return;   // con popup abierto no se comprueba nada
+        if (this.levelPopup || this.stickerMenu.isOpen || !this.player) return; // con popup abierto no se comprueba nada
 
         for (let chan of this.chans) {
             let near = chan.isPlayerNear(this.player);
-  
+
             if (near && !chan.playerWasNear) {
                 chan.playerWasNear = true;
                 this.openLevelPopup(chan);
@@ -157,6 +158,23 @@ export default class ParkScene extends Phaser.Scene {
         this.add.nineslice(85, 30, "buttons", 0, 50, 15, 5, 5, 5, 5).setScale(3);
         this.add.image(32, 30, "candy").setScale(1.5);
         this.candyText = this.add.text(50, 30, "", { font: "bold 14px monospace", fill: "#f3e9e4" }).setOrigin(0, 0.5);
+
+        // en vez de actualizar el texto en cada update(), escuchamos el evento
+        let progress = getProgress(this);
+        let updateText = (total) => this.candyText.setText("Caramelos: " + total);
+        updateText(progress.candies);   // valor inicial al entrar
+        progress.on("candies-changed", updateText);
+        // darse de baja al cerrar la escena
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => progress.off("candies-changed", updateText));
+    }
+
+    // personaje bloqiado
+    showLockedMessage(chan) {
+        let next = getProgress(this).nextLevel;
+        let text = this.add.text(chan.x, chan.y - 40, "Primero ayuda a la mente " + next, {
+            font: "bold 12px monospace", fill: "#ffffff", backgroundColor: "#000000aa", padding: { x: 4, y: 2 }
+        }).setOrigin(0.5).setDepth(1000);
+        this.tweens.add({ targets: text, y: text.y - 15, alpha: 0, delay: 800, duration: 500, onComplete: () => text.destroy() });
     }
 
     openLevelPopup(chan) {
@@ -177,9 +195,6 @@ export default class ParkScene extends Phaser.Scene {
         let py = (y) => y * s;
 
         // título y descripción 
-        items.push(this.add.text(25, 25, chan.titleBig, {
-            font: "bold 68px monospace", fill: "#ffffff", stroke: "#3b1030", strokeThickness: 6
-        }).setOrigin(0, 0));
         items.push(this.add.text(235, 480, chan.title, {
             font: "bold 28px monospace", fill: "#3b1030", align: "center", wordWrap: { width: 220 }
         }).setOrigin(0.5));
@@ -233,7 +248,6 @@ export default class ParkScene extends Phaser.Scene {
         this.add.nineslice(715, 30, "buttons", 0, 50, 15, 5, 5, 5, 5).setScale(3);
         //this.add.text(715, 30, "Mentes 0/10", { font: "bold 16px monospace", fill: "#f3e9e4" }).setOrigin(0.5);
 
-        let done = this.registry.get("completedLevels") || [];
-        this.add.text(715, 30, "Mentes " + done.length + "/10", { font: "bold 16px monospace", fill: "#f3e9e4" }).setOrigin(0.5);
+        this.add.text(715, 30, "Mentes " + getProgress(this).completedCount + "/10", { font: "bold 16px monospace", fill: "#f3e9e4" }).setOrigin(0.5);
     }
 }

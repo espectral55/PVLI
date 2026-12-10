@@ -5,7 +5,8 @@ import StaticEnemy from "../Enemies/staticEnemy.js";
 import MeleeEnemy from "../Enemies/meeleEnemy.js";
 import HealerEnemy from "../Enemies/healerEnemy.js";
 import Boss from "../Enemies/boss.js";
-import Candy, {CANDY_TYPES, getCandies, randomCandyType} from "../candy.js";
+import Candy, {CANDY_TYPES, randomCandyType} from "../candy.js";
+import { getProgress } from "../progress.js";
 import { burst, ring, deathExplosion, screenFlash , shake} from "../vfx.js";
 import { playMusic, playSfx, setMusicRate } from "../audio.js";
 
@@ -24,7 +25,11 @@ const CANDIES_MAX = 3;
 const CANDY_DROP_CHANCE = 0.35;
 
 //jefe
-const BOSS_LEVELS = [1,2,3,4,5, 6,7,8,9,10]; //niveles que tienen boss en ultima sla
+
+const BASE_ROOMS = 2; // salas con 0 mentes completadas
+const MAX_ROOMS = 6; // tope de salas
+const BOSS_MIN_COMPLETED = 2; 
+
 const BOSS_CANDIES = 8; //caramelos que suelta al moirir
 
 // Sala dentro de la mente de una persona 
@@ -36,15 +41,28 @@ export default class RoomScene extends Phaser.Scene {
     // Recibe el nivel desde el parque
     //  this.scene.start("room", { levelId: ... })
     init(data) {
-        this.levelId = data.levelId || 1;
+        /*this.levelId = data.levelId || 1;
         this.cleared = false;
         this.roomNum = data.roomNum || 1;
-        this.isBossRoom = BOSS_LEVELS.includes(this.levelId) && this.roomNum === this.levelId;   // true en la ultima sala de un nivel con jefe
+        this.isBossRoom = BOSS_LEVELS.includes(this.levelId) && this.roomNum === this.levelId;   // true en la ultima sala de un nivel con jefe*/
+
+        this.levelId = data.levelId || 1; 
+        this.cleared = false;
+        this.roomNum = data.roomNum || 1;
+
+        // la dificultad depende de cuantas mentes llevas, no de que persona elijas
+        this.difficulty = getProgress(this).completedCount;
+        this.totalRooms = Math.min(BASE_ROOMS + this.difficulty, MAX_ROOMS);
+        // ultima sala con jefe solo si ya llevas 2 o mas mentes
+        this.hasBoss = this.difficulty >= BOSS_MIN_COMPLETED;
+        this.isBossRoom = this.hasBoss && this.roomNum === this.totalRooms;
+
         this.playerLife = data.playerLife || 5;
 
         //estadisticas
         this.enemiesKilled = data.enemiesKilled || 0;
         this.candiesCollected = data.candiesCollected || 0;
+        this.candiesMissed = data.candiesMissed || 0;
         this.levelTime = data.levelTime || 0;   // ms acumulados en el nivel
         this.specialLevel = data.specialLevel || false;
     }
@@ -106,7 +124,7 @@ export default class RoomScene extends Phaser.Scene {
         
         // Prueba, C sala completada,pantalla  victoria
         this.input.keyboard.on("keydown-C", () => {
-            this.scene.start("result", { win: true, levelId: this.levelId, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected, levelTime: this.levelTime });
+            this.scene.start("result", this.getRunData({ win: true }));
         });
 
         // ESC pausa, se congela la sala y se abre el menú de pausa encima
@@ -254,7 +272,10 @@ export default class RoomScene extends Phaser.Scene {
             xMin = 250;
             yMax = 250;
         }
-        let option = Phaser.Math.RND.between(1, 4);
+
+        let pool = this.difficulty === 0 ? [2, 3] : [1, 2, 3, 4];
+        let option = Phaser.Utils.Array.GetRandom(pool);
+
         if (this.specialLevel) option = Phaser.Math.RND.between(5, 6);
         if (option == 1){
             this.enemy = new MeleeEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("aggressor_idle");
@@ -308,6 +329,18 @@ export default class RoomScene extends Phaser.Scene {
             this.enemy = new StaticEnemy(this, Phaser.Math.RND.between(xMin, xMax),Phaser.Math.RND.between(yMin, yMax)).setScale(2).play("paranoid_idle");
             this.enemies.add(this.enemy);
         }
+
+        // cada 2 mentes completadas, un enemigo mas por sala
+        let extra = Math.floor(this.difficulty / 2);
+        let types = [
+            [Enemy, "aggressor_idle"], [MeleeEnemy, "aggressor_idle"],
+            [StaticEnemy, "paranoid_idle"], [HealerEnemy, "martyr_idle"]
+        ];
+        for (let i = 0; i < extra; i++) {
+            let [EnemyClass, anim] = Phaser.Utils.Array.GetRandom(types);
+            let enemy = new EnemyClass(this, Phaser.Math.RND.between(xMin, xMax), Phaser.Math.RND.between(yMin, yMax)).setScale(2).play(anim);
+            this.enemies.add(enemy);
+        }
     }
 
     //caramelos
@@ -341,7 +374,7 @@ export default class RoomScene extends Phaser.Scene {
     dropCandy(x, y, chance = CANDY_DROP_CHANCE){
         if (Phaser.Math.FloatBetween(0, 1) > chance) return;
         
-        let candy = new Candy(this, x, y, randomCandyType(this.levelId));
+        let candy = new Candy(this, x, y, randomCandyType(this.difficulty + 1));
         this.candies.add(candy);
 
         //saltin al salir
@@ -424,7 +457,7 @@ export default class RoomScene extends Phaser.Scene {
         this.lifeBar = this.add.image(190, 84, "HealthBars", 0).setScale(3).setOrigin(0, 0.5);
 
         // Sala actual
-        this.add.text(14, 110, "SALA " + this.roomNum + "/" + this.levelId, { font: "bold 16px monospace", fill: "#f3e9e4", backgroundColor: "#000000aa", padding: { x: 6, y: 3 } });
+        this.add.text(14, 110, "SALA " + this.roomNum + "/" + this.totalRooms, { font: "bold 16px monospace", fill: "#f3e9e4", backgroundColor: "#000000aa", padding: { x: 6, y: 3 } });
 
         // Caramelos y arma
         this.add.image(625, 28, "candy").setScale(1.5);
@@ -444,11 +477,10 @@ export default class RoomScene extends Phaser.Scene {
 
         //cuando cambian los consumibles o los caramelos se actualiza el HUD 
         this.powerUps.on("consumables-changed", this.updateConsumablesHUD, this);
-        this.registry.events.on("changedata-candies", this.updateCandyText, this);
-        //al cerrar la escena dejamos de escuchar, si no los listeners seguirian vivos
+        getProgress(this).on("candies-changed", this.updateCandyText, this);
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             this.powerUps.off("consumables-changed", this.updateConsumablesHUD, this);
-            this.registry.events.off("changedata-candies", this.updateCandyText, this);
+            getProgress(this).off("candies-changed", this.updateCandyText, this);
         });
 
 
@@ -457,7 +489,7 @@ export default class RoomScene extends Phaser.Scene {
     }
 
     updateCandyText(){
-        this.candyText.setText("Caramelos: " + getCandies(this.registry));
+        this.candyText.setText("Caramelos: " + getProgress(this).candies);
     }
 
     updateConsumablesHUD(){
@@ -471,6 +503,27 @@ export default class RoomScene extends Phaser.Scene {
             this.player.heal(MEDKIT_HEAL);
             playSfx(this, "heal");
         }
+    }
+
+    // contador de datos del nivel
+    getRunData(extra = {}) {
+        return {
+            levelId: this.levelId,
+            roomNum: this.roomNum,
+            totalRooms: this.totalRooms,
+            playerLife: this.player.life,
+            enemiesKilled: this.enemiesKilled,
+            candiesCollected: this.candiesCollected,
+            // los que ya se perdieron en salas anteriores + los que quedan en esta
+            candiesMissed: this.candiesMissed + this.countUncollectedCandies(),
+            levelTime: this.levelTime,
+            ...extra
+        };
+    }
+
+    // caramelos de esta sala que siguen en el suelo
+    countUncollectedCandies() {
+        return this.candies.getChildren().filter(candy => !candy.collected).length;
     }
 
     //aura
@@ -561,17 +614,17 @@ export default class RoomScene extends Phaser.Scene {
         if (this.cleared && this.player.x > 700 && Math.abs(this.player.y - 350) < 32) {
             // si cruzas con el aura puesta, se apaga antes para devolver la vida real
             if (this.auraActive) this.endAura();
-            if (this.roomNum == this.levelId + 1){
-                this.scene.start("bonus", { levelId: this.levelId, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected, levelTime: this.levelTime });
+            if (this.roomNum == this.totalRooms + 1){
+                this.scene.start("bonus", this.getRunData());
             }
             else {
-                this.scene.start("room", { levelId: this.levelId, roomNum: this.roomNum, playerLife: this.player.life, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected, levelTime: this.levelTime });
+                this.scene.start("room", this.getRunData());
             }
             return;
         }
 
         if (this.cleared && this.player.y < 130 && this.player.x > 500 && this.player.x < 575) {
-            this.scene.start("room", { levelId: this.levelId, roomNum: this.roomNum, playerLife: this.player.life, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected, levelTime: this.levelTime, specialLevel: true });
+                        this.scene.start("room", this.getRunData({ specialLevel: true }));
         }
 
 
@@ -587,7 +640,7 @@ export default class RoomScene extends Phaser.Scene {
 
         // Sin vida, pantalla  Gameover
         if (this.player.life === 0) {
-            this.scene.start("result", { win: false, levelId: this.levelId, enemiesKilled: this.enemiesKilled, candiesCollected: this.candiesCollected, levelTime: this.levelTime });
+            this.scene.start("result", this.getRunData({ win: false }));
         }
     }
 }

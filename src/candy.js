@@ -1,4 +1,5 @@
 import { burst } from "./vfx.js";
+import { getProgress } from "./progress.js";
 
 
 //tipo de caramelos 
@@ -67,7 +68,7 @@ export function createCandyTextures (scene){
     }
 
 }
-export function getCandies(registry) {
+/*export function getCandies(registry) {
     if (!registry.has("candies")) {
         registry.set("candies", 0);
     }
@@ -84,7 +85,7 @@ export function spendCandies(registry, amount) {
     if (current < amount) return false;
     registry.set("candies", current - amount);
     return true;
-}
+}*/
 
 export default class Candy extends Phaser.Physics.Arcade.Sprite {
     constructor(scene, x, y, type = randomCandyType()) {
@@ -107,7 +108,8 @@ export default class Candy extends Phaser.Physics.Arcade.Sprite {
         if (this.collected) return;   // por si el overlap salta dos veces
         this.collected = true;
 
-        addCandies(this.scene.registry, this.value);
+        //addCandies(this.scene.registry, this.value);
+        getProgress(this.scene).addCandies(this.value);
 
         //chispas
         burst(this.scene, this.x, this.y, { color: this.sparkColor, count: 6, speed: 80, lifespan: 350, scale: 0.8 });

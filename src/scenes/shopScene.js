@@ -1,6 +1,6 @@
 import shopItems from "../shopItems.js";
-import {getCandies, spendCandies} from "../candy.js";
-import { STICKER_COUNT, countStickers, getBuyableStickers, unlockRandomSticker } from "../stickers.js";
+import { getProgress } from "../progress.js";
+import { STICKER_COUNT } from "../stickers.js";
 import { playSfx } from "../audio.js";
 
 // Tienda del parque:
@@ -15,6 +15,8 @@ export default class ShopScene extends Phaser.Scene {
         //console.log("objetos en la tienda:", shopItems.length);
 
         this.powerUps = this.registry.get("powerUps");
+
+        this.progress = getProgress(this);
 
         this.cameras.main.setBackgroundColor("#fdfafb");
 
@@ -45,19 +47,17 @@ export default class ShopScene extends Phaser.Scene {
             this.rows.push(this.createItemRow(shopItems[i], 105 + i * 56));
         }
 
-        //cuando cambian los caramelos del registry se actualiza el contador
-        this.registry.events.on("changedata-candies", this.updateCandyText, this);
-        //al cerra escena dejamos de escuchar
+        this.progress.on("candies-changed", this.updateCandyText, this);
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-            this.registry.events.off("changedata-candies", this.updateCandyText, this);
-        });
+        this.progress.off("candies-changed", this.updateCandyText, this);
+    });
 
 
-        this.input.keyboard.on("keydown-M", () => this.registry.set("candies", getCandies(this.registry) + 50)); // PRUEBA
+        //this.input.keyboard.on("keydown-M", () => this.registry.set("candies", getCandies(this.registry) + 50)); // PRUEBA
     }
 
     updateCandyText() {
-        this.candyText.setText("Caramelos: " + getCandies(this.registry));
+        this.candyText.setText("Caramelos: " + this.progress.candies);
     }
 
     // Fila de la tienda
@@ -87,7 +87,7 @@ export default class ShopScene extends Phaser.Scene {
 
     //dice si un objeto ya no se puede comprar mas
     isSoldOut(item){
-        if(item.sticker) return getBuyableStickers(this.registry).length === 0;  // ninguna disponible 
+        if(item.sticker) return this.progress.getBuyableStickers().length === 0; // ninguna disponible 
         if (item.permanent) return this.powerUps.hasUpgrade(item.id); //mejora ya comprada
         return false;
     }
@@ -100,8 +100,8 @@ export default class ShopScene extends Phaser.Scene {
 
         let text;
         if (item.sticker){
-            let owned = countStickers(this.registry);
-            let buyable = getBuyableStickers(this.registry).length;
+            let owned = this.progress.stickerCount;
+            let buyable = this.progress.getBuyableStickers().length;
             if (owned >= STICKER_COUNT){
                 text = "COLECCIÓN COMPLETA";
                 complete = true;
@@ -132,7 +132,7 @@ export default class ShopScene extends Phaser.Scene {
         }
 
         //resta caramelos y devuelve false si no hay sufcicientes
-        if(!spendCandies(this.registry, item.price)){
+        if(!this.progress.spendCandies(item.price)){
              playSfx(this, "deny");
             this.showMessage("No tienes caramelos suficientes", "#c2185b");
             return;
@@ -141,9 +141,9 @@ export default class ShopScene extends Phaser.Scene {
         playSfx(this, "buy"); 
 
         if(item.sticker){
-            let id = unlockRandomSticker(this.registry);
+            let id = this.progress.unlockRandomSticker();
             this.showSticker(id);
-            this.showMessage("¡Pegatina nueva! " + countStickers(this.registry) + "/" + STICKER_COUNT, "#2e9e5b");
+            this.showMessage("¡Pegatina nueva! " + this.progress.stickerCount + "/" + STICKER_COUNT, "#2e9e5b");
         }else{
             if (item.permanent) this.powerUps.addUpgrade(item.id);
             else this.powerUps.addConsumable(item.id);

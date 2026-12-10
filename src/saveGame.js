@@ -1,6 +1,4 @@
 //guardado partida
-import { getCandies } from "./candy.js";
-import { getStickers, STICKER_COUNT } from "./stickers.js";
 
 //nombre con el que se guarda en el nvg
 const SAVE_KEY = "identitySave";
@@ -15,9 +13,7 @@ export function hasSave(){
 
 export function saveGame(registry){
     let data = {
-        candies: getCandies(registry),
-        stickers: getStickers(registry),
-        completedLevels: registry.get("completedLevels") || [],
+        ...registry.get("progress").save(), // candies, stickers, completedLevels
         powerUps: registry.get("powerUps").save()
     };
     try{
@@ -28,18 +24,9 @@ export function saveGame(registry){
     }
 }
 
-//pone en el registry los datos de una partid
+//pone en el estado los datos de una partida
 function applyData(registry, data = {}){
-    registry.set("candies", Number.isFinite(data.candies) ? data.candies : 0);
-
-    //1 pegatina x mente, solo cuenta si esta como true
-    let stickers = [];
-    for (let i = 0; i < STICKER_COUNT; i++){
-        stickers.push(Array.isArray(data.stickers) && data.stickers[i] === true);
-    }
-    registry.set("stickers", stickers);
-
-    registry.set("completedLevels", Array.isArray(data.completedLevels) ? data.completedLevels : []);
+    registry.get("progress").load(data);
     registry.get("powerUps").load(data.powerUps || {});
 }
 

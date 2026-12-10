@@ -25,7 +25,7 @@ export function createGlowTexture(scene) {
 }
 
 export function screenFlash(scene, color = 0xffffff, alpha = 0.2, duration = 200){
-    if (!getSettings (scene.registry).flash) return; 
+    if (!getSettings(scene).flash) return; 
     let overlay = scene.add.rectangle(400,300,900,700, color, alpha).setDepth(50);
     scene.tweens.add({ targets: overlay, alpha: 0, duration: duration, onComplete: () => overlay.destroy() });
 }
@@ -33,7 +33,7 @@ export function screenFlash(scene, color = 0xffffff, alpha = 0.2, duration = 200
 
 //temblor de camara
 export function shake(scene, duration, intensity){
-    if (!getSettings (scene.registry).shake) return; 
+    if (!getSettings(scene).shake) return; 
     scene.cameras.main.shake(duration, intensity);
 }
 
