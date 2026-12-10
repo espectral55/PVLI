@@ -51,15 +51,16 @@ Este documento recopila los recursos visuales utilizados en el proyecto, su prop
 
 ---
 
-### Proyectil Azul (Blue Bullet)
-<img src="assets/blue_bullet.png" alt="Disparo azul" width="40">
+### Proyectiles
+<p>
+  <img src="assets/BlueBullet.png" alt="Bala azul" width="40">
+  <img src="assets/PinkBullet.png" alt="Bala rosa" width="40">
+</p>
 
-* **Archivo:** `assets/blue_bullet.png`
-* **Descripción:** Sprite del proyectil azul disparado en la escena Room.
-* **Fuente:** Gráfico extraído del emoji "Blue Circle" (🔵) de Apple iOS 10.0 (vía Emojipedia / biblioteca de emojis de Apple).
-* **Autor / Propietario:** Apple Inc.
-* **Licencia:** Copyright © Apple Inc. (Uso no oficial bajo consideración de ámbito educativo / prototipo académico).
-
+* **Archivos:** `assets/BlueBullet.png` (balas del jugador) y `assets/PinkBullet.png`
+* **Descripción:** Sprites de los proyectiles del juego.
+* **Autor:** Rafa creo
+* **Licencia:** Proyecto académico / Uso interno
 ---
 
 ## 3. Interfaz de Usuario y Efectos
@@ -224,3 +225,81 @@ Este documento recopila los recursos visuales utilizados en el proyecto, su prop
 * **Fuente:** Repositorios de recursos UI gratuitos para pixel art / OpenGameArt.
 * **Autor:** Desconocido (Recurso web abierto)
 * **Licencia:** Gratuita para uso no comercial y formativo (CC0 / Licencia libre)
+
+
+## 10. Parque (`assets/Park/`)
+
+<p>
+  <img src="assets/Park/GrassTile.png" alt="Hierba" width="70">
+  <img src="assets/Park/DirtTile.png" alt="Tierra" width="70">
+  <img src="assets/Park/Giant_Tree.png" alt="Árbol gigante" width="70">
+  <img src="assets/Park/stone_and_bush.png" alt="Piedras y arbustos" width="70">
+  <img src="assets/Park/FlowerAndGrass.png" alt="Flores" width="70">
+  <img src="assets/Park/ChestSheet.png" alt="Cofres" width="70">
+</p>
+
+* **Archivos:** `assets/Park/GrassTile.png`, `DirtTile.png`, `Giant_Tree.png`, `stone_and_bush.png`, `FlowerAndGrass.png`, `ChestSheet.png`
+* **Descripción:** Tilesets y objetos para construir el mapa del parque en Tiled.
+* **Fuente:** 
+* **Autor:** 
+* **Licencia:** 
+
+---
+
+## 11. Casa (`assets/House/`)
+
+<p>
+  <img src="assets/House/Room.png" alt="Habitación" width="120">
+  <img src="assets/House/Interiors.png" alt="Interiores" width="120">
+</p>
+
+* **Archivos:** `assets/House/Room.png`, `assets/House/Interiors.png`
+* **Descripción:** Tilesets de las paredes, el suelo y el mobiliario de la casa del protagonista.
+* **Fuente:** 
+* **Autor:** 
+* **Licencia:** 
+
+---
+
+## 12. Pegatinas (`assets/Stickers/`)
+
+<p>
+  <img src="assets/Stickers/1.png" alt="Pegatina 1" width="70">
+  <img src="assets/Stickers/2.png" alt="Pegatina 2" width="70">
+  <img src="assets/Stickers/3.png" alt="Pegatina 3" width="70">
+  <img src="assets/Stickers/stickerBase.png" alt="Base de pegatina" width="70">
+</p>
+
+* **Archivos:** `assets/Stickers/1.png` a `assets/Stickers/10.png` y `assets/Stickers/stickerBase.png`
+* **Descripción:** Una pegatina coleccionable por cada mente, y la base sobre la que se colocan en el menú.
+* **Autor:** 
+* **Licencia:**
+
+---
+
+## 13. Caramelo (`assets/candy.png`)
+
+<img src="assets/candy.png" alt="Caramelo" width="50">
+
+* **Archivo:** `assets/candy.png`
+* **Descripción:** Sprite del caramelo. Los de otros colores (azul, verde y dorado) se generan por código a partir de este.
+* **Autor:** 
+* **Licencia:**
+
+---
+
+## 14. Tipografías
+
+* **Fuentes:** *Press Start 2P* y *Pixelify Sans* (Google Fonts), cargadas en la página web (`index.html`).
+* **Autores:** CodeMan38 (*Press Start 2P*) y Stefie Justprince (*Pixelify Sans*).
+* **Licencia:** SIL Open Font License 1.1.
+
+---
+
+## 15. Audio
+
+* **Archivos:** no hay archivos de audio. Toda la música y los efectos se generan por código en `src/audio.js`.
+* **Descripción:** tres canciones (calma, combate y jefe) y los efectos de sonido (disparos, impactos, caramelos, tienda, aura, victoria, derrota...), creados sumando formas de onda (seno, cuadrada, pulso, triángulo, sierra y ruido) con Web Audio.
+* **Autora:** Alexia Pérez Santana (creación propia, sin IA)
+* **Licencia:** Proyecto académico / Uso interno
+
