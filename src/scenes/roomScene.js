@@ -29,6 +29,7 @@ const CANDY_DROP_CHANCE = 0.35;
 const BASE_ROOMS = 2; // salas con 0 mentes completadas
 const MAX_ROOMS = 6; // tope de salas
 const BOSS_MIN_COMPLETED = 2; 
+const SECRET_MIN_COMPLETED = 3;
 
 const BOSS_CANDIES = 8; //caramelos que suelta al moirir
 
@@ -219,7 +220,8 @@ export default class RoomScene extends Phaser.Scene {
 
     createMap(){
         let isLastRoom = this.roomNum === this.totalRooms;
-        let option = Phaser.Math.RND.between(0, isLastRoom ? 4 : 5);
+        let secretAllowed = this.difficulty >= SECRET_MIN_COMPLETED && !isLastRoom;
+        let option = Phaser.Math.RND.between(0, secretAllowed ? 5 : 4);
 
         if (this.specialLevel){
             option = 6;   // sala secreta
