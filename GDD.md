@@ -177,7 +177,18 @@ La pantalla de resultado muestra los caramelos obtenidos, los enemigos derrotado
 
 ![Pantalla de completado: la persona se une al plan](docs/gdd/persona_aliada.png)
 
+### Estrellas
+
+Para completar un nivel al 100%, se deben obtener 3 estrellas. Estas estrellas serán fundamentales para adquirir habilidades y objetos en la tienda, además de obtener un archivo de guardado completo.
+
+- **1 ESTRELLA:** completar el nivel. Tras derrotar a todos los enemigos obtienes una estrella.
+- **2 ESTRELLAS:** se han conseguido todos los caramelos.
+- **3 ESTRELLAS:** además, el jugador ha completado el nivel ocupando 15 segundos por sala.
+
 ![Estadísticas del jugador al terminar el nivel](docs/gdd/estadisticas_nivel.png)
+
+Al completar el juego, se obtendrá un resultado de la partida.
+![Estadísticas del jugador al terminar el juego](docs/gdd/Final.png)
 
 ### Caramelos
 
