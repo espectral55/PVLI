@@ -218,8 +218,13 @@ export default class RoomScene extends Phaser.Scene {
     }
 
     createMap(){
-        let option = Phaser.Math.RND.between(0, 4);
-        if (this.isBossRoom){
+        let isLastRoom = this.roomNum === this.totalRooms;
+        let option = Phaser.Math.RND.between(0, isLastRoom ? 4 : 5);
+
+        if (this.specialLevel){
+            option = 6;   // sala secreta
+        }
+        else if (this.isBossRoom){
             option = 0;
         }
         const map = this.make.tilemap({key: 'nivel' + option});
@@ -268,6 +273,7 @@ export default class RoomScene extends Phaser.Scene {
             yMin = 400;
             xMin = 500;
         }
+        else if (numLevelMap == 5 || numLevelMap == 6){}
         else{
             xMin = 250;
             yMax = 250;
@@ -614,7 +620,7 @@ export default class RoomScene extends Phaser.Scene {
         if (this.cleared && this.player.x > 700 && Math.abs(this.player.y - 350) < 32) {
             // si cruzas con el aura puesta, se apaga antes para devolver la vida real
             if (this.auraActive) this.endAura();
-            if (this.roomNum == this.totalRooms + 1){
+            if (this.roomNum > this.totalRooms){
                 this.scene.start("bonus", this.getRunData());
             }
             else {
