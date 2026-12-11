@@ -10,6 +10,7 @@ import HouseScene from "./scenes/houseScene.js";
 import ShopScene from "./scenes/shopScene.js";
 import PauseScene from "./scenes/pauseScene.js";
 import ResultScene from "./scenes/resultScene.js";
+import CompleteScene from "./scenes/completeScene.js";
 
 var config = {
 	type: Phaser.AUTO,
@@ -29,7 +30,7 @@ var config = {
 		}
 	},
 	// La primera de la lista es la que arranca
-	scene: [BootScene, TitleScene, SettingsScene, CreditsScene, LoadingScene,ParkScene, RoomScene, BonusScene, HouseScene, ShopScene, PauseScene, ResultScene]
+	scene: [BootScene, TitleScene, SettingsScene, CreditsScene, LoadingScene,ParkScene, RoomScene, BonusScene, HouseScene, ShopScene, PauseScene, ResultScene, CompleteScene]
 };
 
 var game = new Phaser.Game(config);

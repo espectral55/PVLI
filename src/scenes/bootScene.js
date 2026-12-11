@@ -5,6 +5,7 @@ import { createSparkTexture, createGlowTexture } from "../vfx.js";
 import { createAudio } from "../audio.js";
 import { setupFullscreen, Settings } from "../settings.js";
 import Progress from "../progress.js";
+import { setupCursor } from "../cursor.js";
 
 //escena que  arga todas las imagenes una vez, recorta lo q haga falta. crea las ani amciones y pasa al titulo
 export default class BootScene extends Phaser.Scene{
@@ -107,6 +108,7 @@ create() {
 
     this.createAnims();
     setupFullscreen(this.scale); //para que la pantalla completa se escale al monitor
+    setupCursor(this.game); //cursor personalizado
     createAudio(this);
     this.scene.start("title");
 }

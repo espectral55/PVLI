@@ -53,7 +53,7 @@ export default class ShopScene extends Phaser.Scene {
     });
 
 
-        //this.input.keyboard.on("keydown-M", () => this.registry.set("candies", getCandies(this.registry) + 50)); // PRUEBA
+        this.input.keyboard.on("keydown-M", () => this.progress.addCandies(50)); // PRUEBA
     }
 
     updateCandyText() {

@@ -3,6 +3,7 @@ import Chan from "../chan.js";
 import StickerMenu from "../stickerMenu.js";
 import { getProgress } from "../progress.js";
 import { playMusic } from "../audio.js";
+import LEVEL_DATA from "../levelData.js";
 
 // Parque 
 export default class ParkScene extends Phaser.Scene {
@@ -53,9 +54,9 @@ export default class ParkScene extends Phaser.Scene {
         houseBg.setInteractive({ useHandCursor: true });
         houseBg.on("pointerup", () => this.scene.start("house"));
         this.add.text(705, 550, "CASA", { 
-        font: "bold 20px monospace", 
-        fill: "#f3e9e4" 
-    }).setOrigin(0.5);
+            font: "bold 20px monospace", 
+            fill: "#f3e9e4" 
+        }).setOrigin(0.5);
         
         this.player = new Player(this, 400, 555).setScale(1.5);
 
@@ -69,6 +70,23 @@ export default class ParkScene extends Phaser.Scene {
     
         this.add.text(400, 12, "ESC: menú", { font: "bold 14px monospace", fill: "#ffffff", backgroundColor: "#00000088", padding: { x: 4, y: 1 } }).setOrigin(0.5, 0);
         this.input.keyboard.on("keydown-ESC", () => this.openMenu());
+
+        // si ya estan todas las mentes completadas, sale la pantalla final encima
+        if (getProgress(this).completedCount >= LEVEL_DATA.length) {
+            this.scene.launch("complete");
+            this.scene.pause();
+        }
+
+        // probar final
+        this.input.keyboard.on("keydown-F", () => {
+            let progress = getProgress(this);
+            for (let id = 1; id <= LEVEL_DATA.length; id++) {
+                progress.completeLevel(id);
+                progress.setStars(id, 2);
+            }
+            this.scene.restart();
+        });
+    
     }
 
     openMenu() {

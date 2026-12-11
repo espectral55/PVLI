@@ -16,7 +16,7 @@ export default class CreditsScene extends Phaser.Scene {
         this.add.text(400, 220, team, { font: "bold 18px monospace", fill: "#f3e9e4", align: "center", lineSpacing: 8 }).setOrigin(0.5);
 
         this.add.text(400, 310, "Assets", { font: "bold 18px monospace", fill: "#f4a8d9" }).setOrigin(0.5);
-        let assetsText = "Tileset mazmorra: 0x72\nParque: Cainos (Pixel Art Top Down)\nPersonajes y enemigos: Pipoya\nBotones y barras: (autor pendiente)";
+        let assetsText = "Tileset mazmorra: 0x72\nParque: Cainos (Pixel Art Top Down)\nEnemigos: Pipoya\nBotones y barras: zulexsri";
         this.add.text(400, 380, assetsText, { font: "bold 14px monospace", fill: "#b8a9a3", align: "center", lineSpacing: 6 }).setOrigin(0.5);
 
         this.createButton(400, 540, "Volver", "title");
