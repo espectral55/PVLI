@@ -62,7 +62,7 @@ export default class ResultScene extends Phaser.Scene {
             // cofre dorado y texto random por ahora
             this.add.image(255, 262, "dungeon", 367).setScale(2.5);
             this.add.text(285, 250, "Recuerdo esencial", { font: "bold 16px monospace", fill: "#f4a8d9" });
-            this.add.text(285, 272, "(texto de la historia pendiente)", { font: "bold 13px monospace", fill: "#b8a9a3" });
+            this.add.text(285, 272, "Borramos los recuerdos que nos impiden avanzar.", { font: "bold 13px monospace", fill: "#b8a9a3" });
         } else {
             // al perder no hay estrellas, el personaje va centrado
             this.add.sprite(400, 170, "people", this.levelId - 1).setScale(2);
